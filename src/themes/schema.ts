@@ -21,6 +21,7 @@ export type ColorKey = (typeof COLOR_KEYS)[number];
 export type FontKey = (typeof FONT_KEYS)[number];
 
 export interface FontChoice {
+  spec: string;
   family: string;
   weight: number;
   style: 'normal' | 'italic';

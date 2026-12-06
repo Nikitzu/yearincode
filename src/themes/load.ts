@@ -25,7 +25,7 @@ function parseFont(value: string, field: string, base: string): FontChoice {
   if (value.endsWith('.woff2')) {
     const file = resolve(base, value);
     if (!existsSync(file)) throw new Error(`${field}: font file ${value} not found next to the theme`);
-    return { family: 'custom-' + field.replace(/\W/g, '-'), weight: 400, style: 'normal', file };
+    return { spec: value, family: 'custom-' + field.replace(/\W/g, '-'), weight: 400, style: 'normal', file };
   }
   let rest = value.trim();
   let style: FontChoice['style'] = 'normal';
@@ -40,7 +40,7 @@ function parseFont(value: string, field: string, base: string): FontChoice {
     rest = rest.slice(0, -w[0].length);
   }
   if (!BUNDLED_FAMILIES.includes(rest)) throw new Error(`${field}: "${value}" is not a bundled font (${BUNDLED_FAMILIES.join(', ')}); give a .woff2 file instead`);
-  return { family: rest, weight, style };
+  return { spec: value, family: rest, weight, style };
 }
 
 function merge(base: ThemeFile, over: ThemeFile): ThemeFile {
