@@ -6,6 +6,7 @@ yearincode reads logs that coding tools keep on your computer. Run `yearincode s
 | --- | --- | --- |
 | Claude Code | `~/.claude/projects` (Windows: `%USERPROFILE%\\.claude\\projects`) | `CLAUDE_CONFIG_DIR` or `--path claude-code=<folder>` |
 | pi | `~/.pi/agent/sessions` | `PI_CODING_AGENT_DIR` or `--path pi=<folder>` |
+| Cowork | macOS: `~/Library/Application Support/Claude/local-agent-mode-sessions`, Windows: `%APPDATA%\\Claude\\local-agent-mode-sessions`, Linux: `~/.config/Claude/local-agent-mode-sessions` | `--path cowork=<folder>` |
 | Claude app chats | a data export you download | `--claude-export <zip>` |
 
 ## Claude Code
@@ -17,6 +18,10 @@ Claude Code removes old session logs after a while (the `cleanupPeriodDays` sett
 ## pi
 
 Only messages sent to Claude models are counted. Sessions with other providers are skipped.
+
+## Cowork
+
+Cowork sessions in the Claude desktop app are counted when their logs are on your computer, in the folder above. Some setups keep them inside the desktop app's sandbox or online instead; `yearincode sources` tells you whether it found any.
 
 ## Claude app chats
 

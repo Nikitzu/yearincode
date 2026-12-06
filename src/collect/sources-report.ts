@@ -28,7 +28,8 @@ export async function sourcesReport(overrides: Record<string, string>, claudeExp
         continue;
       }
     }
-    if (found) lines.push(`✓ ${r.label.padEnd(12)} ${found}   ${files} log file${files === 1 ? '' : 's'}${first ? `, ${day(first)} to ${day(last!)}` : ''}`);
+    if (found && files === 0) lines.push(`? ${r.label.padEnd(12)} ${found}   folder found, but no session logs in it`);
+    else if (found) lines.push(`✓ ${r.label.padEnd(12)} ${found}   ${files} log file${files === 1 ? '' : 's'}${first ? `, ${day(first)} to ${day(last!)}` : ''}`);
     else lines.push(`✗ ${r.label.padEnd(12)} not found, looked in ${candidates.join(', ')}`);
     lines.push(`  ${r.hint}`);
   }
@@ -44,6 +45,5 @@ export async function sourcesReport(overrides: Record<string, string>, claudeExp
   } else {
     lines.push('✗ Claude app   not given: in the Claude app open Settings → Privacy → Export data, then pass --claude-export <zip>');
   }
-  lines.push('? Cowork       not read yet');
   return lines.join('\n');
 }
