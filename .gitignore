@@ -1,0 +1,6 @@
+node_modules/
+dist/
+out/
+*.yic.json
+specs/changes/*.tasks.md
+.DS_Store
