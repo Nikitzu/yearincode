@@ -1,0 +1,37 @@
+import { stat } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { jsonlFiles } from './jsonl.js';
+import { READERS } from './paths.js';
+
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+export async function sourcesReport(overrides: Record<string, string>, env = process.env, platform = process.platform, home = homedir()): Promise<string> {
+  const lines: string[] = [];
+  for (const r of READERS) {
+    const candidates = overrides[r.name] ? [overrides[r.name]] : r.defaultPaths(platform, env, home);
+    let found: string | undefined;
+    let files = 0;
+    let first: Date | undefined;
+    let last: Date | undefined;
+    for (const dir of candidates) {
+      try {
+        for await (const f of jsonlFiles(dir)) {
+          files++;
+          const m = (await stat(f)).mtime;
+          if (!first || m < first) first = m;
+          if (!last || m > last) last = m;
+        }
+        found = dir;
+        break;
+      } catch {
+        continue;
+      }
+    }
+    if (found) lines.push(`✓ ${r.label.padEnd(12)} ${found}   ${files} log file${files === 1 ? '' : 's'}${first ? `, ${day(first)} to ${day(last!)}` : ''}`);
+    else lines.push(`✗ ${r.label.padEnd(12)} not found, looked in ${candidates.join(', ')}`);
+    lines.push(`  ${r.hint}`);
+  }
+  lines.push('✗ Claude app   not given: in the Claude app open Settings → Privacy → Export data, then pass --claude-export <zip>');
+  lines.push('? Cowork       not read yet');
+  return lines.join('\n');
+}

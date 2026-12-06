@@ -2,8 +2,9 @@ import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
 import type { Reader } from '../events.js';
 import { claudeCode } from './claude-code.js';
+import { pi } from './pi.js';
 
-export const READERS: Reader[] = [claudeCode];
+export const READERS: Reader[] = [claudeCode, pi];
 
 export function parseOverrides(values: string[] = []): Record<string, string> {
   const out: Record<string, string> = {};

@@ -20,6 +20,8 @@ export interface ReadReport {
 
 export interface Reader {
   name: string;
+  label: string;
+  hint: string;
   defaultPaths(platform: NodeJS.Platform, env: NodeJS.ProcessEnv, home: string): string[];
   read(dir: string, report: ReadReport, since?: Date): AsyncGenerator<Event>;
 }
