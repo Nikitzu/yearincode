@@ -42,6 +42,10 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # The render tests encode video with ffmpeg.
+      - name: Install ffmpeg
+        run: command -v ffmpeg || brew install ffmpeg
+
       - name: Verify tag matches package.json version
         if: github.event_name == 'push'
         env:
