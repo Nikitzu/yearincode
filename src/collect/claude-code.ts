@@ -30,6 +30,8 @@ function patchLines(result: any): { added: number; removed: number } | undefined
 
 export const claudeCode: Reader = {
   name: 'claude-code',
+  label: 'Claude Code',
+  hint: 'covers the terminal, IDE extensions, the desktop app and other apps that run Claude Code. Move it with CLAUDE_CONFIG_DIR or --path claude-code=<folder>.',
   defaultPaths(_platform, env, home) {
     return [join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'projects')];
   },

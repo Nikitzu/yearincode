@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
 import { collectStats, writeStats, yearsWithData } from './export.js';
 import { parseOverrides } from './collect/paths.js';
+import { sourcesReport } from './collect/sources-report.js';
 import { defaultMachineName } from './machine.js';
 import { readFile } from 'node:fs/promises';
 import { demoStats } from './demo.js';
@@ -95,6 +96,10 @@ export async function main(argv: string[]): Promise<number> {
     }
     const path = await writeStats(stats, values.to ?? '.');
     console.log(`wrote ${path} (${stats.sessions.length} sessions in ${year})`);
+    return 0;
+  }
+  if (command === 'sources') {
+    console.log(await sourcesReport(parseOverrides(values.path)));
     return 0;
   }
   if (command === 'theme') {
