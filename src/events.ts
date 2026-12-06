@@ -1,0 +1,25 @@
+export type Source = 'claude-code' | 'claude-code-sdk' | 'pi' | 'claude-app' | 'cowork';
+
+export interface Event {
+  source: Source;
+  session: string;
+  at: Date;
+  kind: 'prompt' | 'reply' | 'activity' | 'pr';
+  project?: string;
+  model?: string;
+  tokens?: { input: number; output: number; cacheRead: number; cacheWrite: number };
+  tools?: string[];
+  lines?: { added: number; removed: number };
+  pr?: string;
+}
+
+export interface ReadReport {
+  skippedLines: number;
+  files: number;
+}
+
+export interface Reader {
+  name: string;
+  defaultPaths(platform: NodeJS.Platform, env: NodeJS.ProcessEnv, home: string): string[];
+  read(dir: string, report: ReadReport, since?: Date): AsyncGenerator<Event>;
+}
