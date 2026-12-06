@@ -11,6 +11,7 @@ import { buildPage } from './slides/page.js';
 import { validateStats, type MachineStats } from './stats/schema.js';
 import { summarize } from './stats/summarize.js';
 import { story } from './story.js';
+import { loadTheme } from './themes/load.js';
 
 const USAGE = `yearincode ${pkg.version}
 
@@ -28,18 +29,20 @@ Options:
   --name <name>              machine name in the stats file
   --out <file>               where to write the video
   --chrome <path>            use this Chrome instead of downloading one
+  --theme <name|file>        editorial, duotone, glass, phosphor, paper, or your theme file
 `;
 
 async function loadStats(files: string[]): Promise<MachineStats[]> {
   return Promise.all(files.map(async (f) => validateStats(JSON.parse(await readFile(f, 'utf8')), f)));
 }
 
-async function makeVideo(files: MachineStats[], out: string | undefined, chrome: string | undefined): Promise<void> {
+async function makeVideo(files: MachineStats[], out: string | undefined, chrome: string | undefined, themeSpec = 'editorial'): Promise<void> {
+  const theme = await loadTheme(themeSpec);
   checkFfmpeg();
   const data = story(summarize(files));
   const target = out ?? `year-in-code-${data.year}.mp4`;
   let last = -1;
-  await renderVideo(buildPage(data), target, {
+  await renderVideo(buildPage(data, theme), target, {
     chrome,
     progress: (done, total) => {
       const pct = Math.floor((done / total) * 10) * 10;
@@ -64,6 +67,7 @@ export async function main(argv: string[]): Promise<number> {
       out: { type: 'string' },
       demo: { type: 'boolean' },
       chrome: { type: 'string' },
+      theme: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -90,13 +94,13 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (values.demo) {
-    await makeVideo([demoStats()], values.out, values.chrome);
+    await makeVideo([demoStats()], values.out, values.chrome, values.theme);
     return 0;
   }
   if (command === 'render') {
     const files = positionals.slice(1);
     if (!files.length) throw new Error('render needs one or more .yic.json files');
-    await makeVideo(await loadStats(files), values.out, values.chrome);
+    await makeVideo(await loadStats(files), values.out, values.chrome, values.theme);
     return 0;
   }
   console.log(USAGE);
