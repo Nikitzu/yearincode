@@ -4,3 +4,4 @@ out/
 *.yic.json
 specs/changes/*.tasks.md
 .DS_Store
+dist-test/

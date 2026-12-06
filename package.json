@@ -1,0 +1,39 @@
+{
+  "name": "yearincode",
+  "version": "0.1.0",
+  "description": "Your year of coding with Claude, as a themed 9:16 video. Local, no telemetry.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikitzu/yearincode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nikitzu/yearincode/issues"
+  },
+  "type": "module",
+  "bin": {
+    "yearincode": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "themes"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "pretest": "tsc -p tsconfig.test.json",
+    "test": "node --test --test-reporter=spec \"dist-test/test/**/*.test.js\"",
+    "test:render": "pnpm pretest && node --test --test-reporter=spec \"dist-test/test-render/**/*.test.js\"",
+    "prepack": "tsup"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@12.6.0"
+}
