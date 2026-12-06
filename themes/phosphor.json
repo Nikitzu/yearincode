@@ -1,0 +1,23 @@
+{
+  "name": "Phosphor",
+  "colors": {
+    "background": "#0C120E",
+    "backgroundAlt": "#08100B",
+    "text": "#D7F5DD",
+    "textAlt": "#D7F5DD",
+    "accent": "#5CFF8A",
+    "muted": "#86B391"
+  },
+  "fonts": {
+    "display": "JetBrains Mono",
+    "body": "JetBrains Mono",
+    "numbers": "JetBrains Mono ExtraBold"
+  },
+  "background": {
+    "style": "grain"
+  },
+  "shapes": "grid",
+  "radius": 0,
+  "motion": "normal",
+  "alternate": true
+}

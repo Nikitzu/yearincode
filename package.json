@@ -1,0 +1,44 @@
+{
+  "name": "yearincode",
+  "version": "0.1.0",
+  "description": "Your year of coding with Claude, as a themed 9:16 video. Local, no telemetry.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikitzu/yearincode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Nikitzu/yearincode/issues"
+  },
+  "type": "module",
+  "bin": {
+    "yearincode": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "fonts",
+    "themes"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "pretest": "tsup && tsc -p tsconfig.test.json",
+    "test": "node scripts/run-tests.mjs dist-test/test",
+    "test:render": "pnpm pretest && node scripts/run-tests.mjs dist-test/test-render",
+    "prepack": "tsup"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3"
+  },
+  "packageManager": "pnpm@12.6.0",
+  "dependencies": {
+    "@puppeteer/browsers": "^3.3.1",
+    "fflate": "^0.8.3",
+    "puppeteer-core": "^25.19.0"
+  }
+}

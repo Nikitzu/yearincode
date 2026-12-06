@@ -1,0 +1,71 @@
+name: Publish to npm
+
+# The tag name comes from github.ref_name through an env var; workflow_dispatch
+# inputs are only used in if: expressions, never inside run: blocks.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry-run (pack only, do not publish)'
+        required: false
+        default: 'false'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  publish:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: 'pnpm'
+
+      # npm 11+ is needed for OIDC trusted publishing.
+      - name: Upgrade npm for OIDC trusted-publisher support
+        run: npm install -g npm@latest
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify tag matches package.json version
+        if: github.event_name == 'push'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::Tag v$TAG_VERSION does not match package.json $PKG_VERSION"
+            exit 1
+          fi
+
+      - name: Test
+        run: pnpm test
+
+      - name: Render test
+        run: pnpm test:render
+
+      - name: Build
+        run: pnpm build
+
+      - name: Pack (dry-run check)
+        run: npm pack --dry-run
+
+      - name: Publish
+        if: github.event_name == 'push' || github.event.inputs.dry_run != 'true'
+        run: npm publish --provenance --access public
