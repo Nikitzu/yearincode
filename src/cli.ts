@@ -12,6 +12,11 @@ import type { MachineStats } from './stats/schema.js';
 import { loadStatsInputs } from './merge.js';
 import { readConfig } from './config.js';
 import { setup } from './setup.js';
+import { networkInterfaces, tmpdir } from 'node:os';
+import { mkdtemp } from 'node:fs/promises';
+import { join } from 'node:path';
+import { newCode } from './sync/code.js';
+import { sendStats, startCollector } from './sync/lan.js';
 import { summarize } from './stats/summarize.js';
 import { story } from './story.js';
 import { loadTheme } from './themes/load.js';
@@ -23,6 +28,8 @@ Usage:
   yearincode                 make your video
   yearincode export          write this machine's stats file
   yearincode setup           choose: this machine only, or several machines
+  yearincode collect         receive stats from your other computers on this network
+  yearincode send <code>     send this computer's stats to a collector
   yearincode render <files or folder>  one video from one or more machines
   yearincode sources         show where your session data is looked for
   yearincode --demo          make a video from made-up data
@@ -74,6 +81,7 @@ export async function main(argv: string[]): Promise<number> {
       from: { type: 'string' },
       machines: { type: 'string' },
       folder: { type: 'string' },
+      file: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -101,6 +109,33 @@ export async function main(argv: string[]): Promise<number> {
     }
     const path = await writeStats(stats, values.to ?? readConfig()?.folder ?? '.');
     console.log(`wrote ${path} (${stats.sessions.length} sessions in ${year})`);
+    return 0;
+  }
+  if (command === 'collect') {
+    const folder = values.to ?? readConfig()?.folder ?? '.';
+    const code = newCode();
+    const c = await startCollector({ code, folder });
+    const ips = Object.values(networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n!.address);
+    console.log(`Collecting stats into ${folder} for 10 minutes.\n\nOn each other computer run:\n\n  yearincode send ${code}\n`);
+    if (ips.length) console.log(`If it can't find this computer, add: --to ${ips[0]}:${c.port}\n`);
+    console.log('Press Ctrl+C when every computer has sent. Then run: yearincode render ' + folder);
+    c.on('received', (m: string) => console.log(`  received ${m}`));
+    c.on('rejected', (why: string) => console.log(`  rejected an upload: ${why}`));
+    process.on('SIGINT', () => c.close());
+    await new Promise<void>((resolve) => c.on('closed', () => resolve()));
+    return 0;
+  }
+  if (command === 'send') {
+    const code = positionals.slice(1).join('-');
+    if (!code) throw new Error('usage: yearincode send <code shown by yearincode collect>');
+    let file = values.file;
+    if (!file) {
+      const year = values.year ? Number(values.year) : new Date().getFullYear();
+      const { stats } = await collectStats({ year, machine: values.name ?? defaultMachineName(), overrides: parseOverrides(values.path) });
+      file = await writeStats(stats, await mkdtemp(join(tmpdir(), 'yearincode-send-')));
+    }
+    await sendStats({ code, file, to: values.to });
+    console.log('sent');
     return 0;
   }
   if (command === 'sources') {
