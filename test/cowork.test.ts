@@ -17,6 +17,7 @@ test('cowork: Claude Code style logs in the desktop app folder count as Cowork',
 test('cowork: default folders per system', () => {
   assert.deepEqual(cowork.defaultPaths('darwin', {}, '/Users/me'), ['/Users/me/Library/Application Support/Claude/local-agent-mode-sessions']);
   assert.match(cowork.defaultPaths('linux', {}, '/home/me')[0], /\.config\/Claude\/local-agent-mode-sessions$/);
+  assert.deepEqual(cowork.defaultPaths('win32', { APPDATA: 'C:\\Users\\me\\AppData\\Roaming' }, 'C:\\Users\\me'), ['C:\\Users\\me\\AppData\\Roaming\\Claude\\local-agent-mode-sessions']);
 });
 
 test('cowork: a folder with no logs yields nothing', async () => {
