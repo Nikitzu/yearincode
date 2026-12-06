@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util';
 import pkg from '../package.json' with { type: 'json' };
-import { collectStats, writeStats } from './export.js';
+import { collectStats, writeStats, yearsWithData } from './export.js';
 import { parseOverrides } from './collect/paths.js';
 import { defaultMachineName } from './machine.js';
 import { readFile } from 'node:fs/promises';
@@ -80,6 +80,10 @@ export async function main(argv: string[]): Promise<number> {
     for (const { source, dir, report } of reports) {
       if (!dir) console.error(`  - ${source}: not found (run "yearincode sources")`);
       else console.error(`  - ${source}: ${report.files} files${report.skippedLines ? `, skipped ${report.skippedLines} unreadable lines` : ''}`);
+    }
+    if (!stats.sessions.length) {
+      const years = await yearsWithData(parseOverrides(values.path));
+      throw new Error(`no prompts in ${year}. ${years.length ? `Years with data: ${years.join(', ')}. Use --year.` : 'No session data found at all; run "yearincode sources".'}`);
     }
     const path = await writeStats(stats, values.to ?? '.');
     console.log(`wrote ${path} (${stats.sessions.length} sessions in ${year})`);
