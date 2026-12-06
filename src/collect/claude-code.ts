@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { posix, win32 } from 'node:path';
 import type { Event, Reader } from '../events.js';
 import { hashId, hashProject } from '../stats/hash.js';
 import { jsonlFiles, jsonlRecords } from './jsonl.js';
@@ -78,7 +78,8 @@ export const claudeCode: Reader = {
   name: 'claude-code',
   label: 'Claude Code',
   hint: 'covers the terminal, IDE extensions, the desktop app and other apps that run Claude Code. Move it with CLAUDE_CONFIG_DIR or --path claude-code=<folder>.',
-  defaultPaths(_platform, env, home) {
+  defaultPaths(platform, env, home) {
+    const { join } = platform === 'win32' ? win32 : posix;
     return [join(env.CLAUDE_CONFIG_DIR || join(home, '.claude'), 'projects')];
   },
   read(dir, report, since) {

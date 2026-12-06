@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { posix, win32 } from 'node:path';
 import type { Reader } from '../events.js';
 import { hashId, hashProject } from '../stats/hash.js';
 import { jsonlFiles, jsonlRecords } from './jsonl.js';
@@ -9,7 +9,8 @@ export const pi: Reader = {
   name: 'pi',
   label: 'pi',
   hint: 'move it with PI_CODING_AGENT_DIR or --path pi=<folder>. Only messages to Claude models are counted.',
-  defaultPaths(_platform, env, home) {
+  defaultPaths(platform, env, home) {
+    const { join } = platform === 'win32' ? win32 : posix;
     return [join(env.PI_CODING_AGENT_DIR || join(home, '.pi', 'agent'), 'sessions')];
   },
   async *read(dir, report, since) {
