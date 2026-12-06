@@ -215,6 +215,9 @@ THE SYSTEM SHALL not use "Claude", "Claude Code" or "Anthropic" in its name, pac
 - Licence: MIT. No credit to other wrapped tools, and no code copied from them.
 - Publishing: like metalmind. Unscoped public npm package, version bumped by hand, tag `v<version>` triggers `publish.yml` (macOS, OIDC trusted publisher, provenance, tag must match package.json, test and build first); `ci.yml` on PRs and main. First publish may need to be manual. Publishing is done by the user, not in this change.
 - Language: TypeScript, node:test, no GSAP. Platforms: macOS, Linux, Windows.
+- Theme colors may add an optional `accentAlt` used on dark slides (defaults to `accent`), so two-color themes like Bold Duotone stay readable.
+- Big text shrinks to fit its line and a slide shrinks its headlines to fit its height, never below 28 px, so long numbers and wide fonts stay inside the safe area.
+- The stats file keeps counts per session (not only totals) so merging can count a shared session once; totals are derived at render time.
 
 ## Open Questions
 None.

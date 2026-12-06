@@ -87,9 +87,9 @@ export async function loadTheme(spec: string): Promise<Theme> {
   const where = locate(spec);
   for (const k of COLOR_KEYS) if (!file.colors?.[k]) throw new Error(`${where}: colors.${k} is missing (or add "extends": "editorial")`);
   for (const k of FONT_KEYS) if (!file.fonts?.[k]) throw new Error(`${where}: fonts.${k} is missing`);
-  const colors = file.colors as Theme['colors'];
+  const colors = { ...file.colors, accentAlt: file.colors?.accentAlt ?? file.colors!.accent! } as Theme['colors'];
   const pairs: [string, string, number][] = [['text', 'background', 4.5], ['accent', 'background', 3], ['muted', 'background', 3]];
-  if (file.alternate ?? true) pairs.push(['textAlt', 'backgroundAlt', 4.5], ['accent', 'backgroundAlt', 3]);
+  if (file.alternate ?? true) pairs.push(['textAlt', 'backgroundAlt', 4.5], ['accentAlt', 'backgroundAlt', 3]);
   for (const [fg, bg, min] of pairs) {
     const c = contrast(colors[fg as keyof typeof colors], colors[bg as keyof typeof colors]);
     if (c < min) throw new Error(`${where}: colors.${fg} on colors.${bg} has contrast ${c.toFixed(2)}, needs at least ${min} to stay readable`);

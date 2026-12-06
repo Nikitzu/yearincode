@@ -1,0 +1,28 @@
+{
+  "name": "Bold Duotone",
+  "colors": {
+    "background": "#C8F04A",
+    "backgroundAlt": "#3B1E9E",
+    "text": "#160B3D",
+    "textAlt": "#FFFFFF",
+    "accent": "#3B1E9E",
+    "accentAlt": "#C8F04A",
+    "muted": "#3D2F6E"
+  },
+  "fonts": {
+    "display": "Inter Bold",
+    "body": "Inter",
+    "numbers": "Inter Black"
+  },
+  "background": {
+    "style": "flat",
+    "colors": [
+      "#FF5FA2",
+      "#3B1E9E"
+    ]
+  },
+  "shapes": "circles",
+  "radius": 10,
+  "motion": "lively",
+  "alternate": true
+}

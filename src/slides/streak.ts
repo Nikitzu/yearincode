@@ -10,7 +10,7 @@ export const streak: Slide = {
     <div class="serif m">Your longest streak</div>
     <div class="big accent" style="font-size:150px"><span id="streak-n" data-to="${d.streak.days}">0</span> days</div>
     <div class="dots" id="streak-dots">${dots}</div>
-    <div class="sub tight" id="streak-sub">${d.streak.from} to ${d.streak.to}, every single day</div>
+    <div class="sub tight" id="streak-sub">${d.streak.from} to ${d.streak.to}, every day</div>
     <div class="divider" id="streak-best">
       <div class="serif s">Your biggest day</div>
       <div class="mid">${fmt(d.bestDay.prompts)} prompts</div>

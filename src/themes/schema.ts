@@ -5,7 +5,7 @@ export const MOTIONS = ['calm', 'normal', 'lively'] as const;
 export interface ThemeFile {
   name?: string;
   extends?: string;
-  colors?: Partial<Record<ColorKey, string>>;
+  colors?: Partial<Record<ColorKey | 'accentAlt', string>>;
   fonts?: Partial<Record<FontKey, string>>;
   background?: { style?: (typeof STYLES)[number]; colors?: string[] };
   shapes?: (typeof SHAPES)[number];
@@ -15,6 +15,7 @@ export interface ThemeFile {
 }
 
 export const COLOR_KEYS = ['background', 'backgroundAlt', 'text', 'textAlt', 'accent', 'muted'] as const;
+export const OPTIONAL_COLOR_KEYS = ['accentAlt'] as const;
 export const FONT_KEYS = ['display', 'body', 'numbers'] as const;
 export type ColorKey = (typeof COLOR_KEYS)[number];
 export type FontKey = (typeof FONT_KEYS)[number];
@@ -28,7 +29,7 @@ export interface FontChoice {
 
 export interface Theme {
   name: string;
-  colors: Record<ColorKey, string>;
+  colors: Record<ColorKey | 'accentAlt', string>;
   fonts: Record<FontKey, FontChoice>;
   background: { style: (typeof STYLES)[number]; colors: string[] };
   shapes: (typeof SHAPES)[number];
@@ -52,7 +53,7 @@ export function validateThemeFile(v: unknown, where: string): ThemeFile {
   if (t.colors !== undefined) {
     if (typeof t.colors !== 'object' || Array.isArray(t.colors)) fail('colors', 'must be an object');
     for (const [k, c] of Object.entries(t.colors)) {
-      if (!(COLOR_KEYS as readonly string[]).includes(k)) fail(`colors.${k}`, `is not a color key (use ${COLOR_KEYS.join(', ')})`);
+      if (![...COLOR_KEYS, ...OPTIONAL_COLOR_KEYS].includes(k as never)) fail(`colors.${k}`, `is not a color key (use ${[...COLOR_KEYS, ...OPTIONAL_COLOR_KEYS].join(', ')})`);
       if (typeof c !== 'string' || !HEX.test(c)) fail(`colors.${k}`, 'must be a hex color like #1F1A17');
     }
   }

@@ -1,0 +1,23 @@
+{
+  "name": "Swiss Paper",
+  "colors": {
+    "background": "#FFFFFF",
+    "backgroundAlt": "#111111",
+    "text": "#111111",
+    "textAlt": "#FFFFFF",
+    "accent": "#E8261F",
+    "muted": "#555555"
+  },
+  "fonts": {
+    "display": "Inter Bold",
+    "body": "Inter",
+    "numbers": "Inter Black"
+  },
+  "background": {
+    "style": "flat"
+  },
+  "shapes": "grid",
+  "radius": 0,
+  "motion": "normal",
+  "alternate": true
+}

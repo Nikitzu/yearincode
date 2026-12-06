@@ -21,7 +21,7 @@ export function shapesHtml(theme: Theme, index: number): string {
   if (theme.shapes === 'circles') {
     const [a = theme.colors.accent, b = theme.colors.backgroundAlt] = theme.background.colors;
     const flip = index % 2 === 1;
-    return `<div class="decor" style="position:absolute;width:620px;height:620px;border-radius:50%;background:${flip ? b : a};${flip ? 'left:-260px;top:-200px' : 'right:-240px;top:-220px'}"></div>
+    return `<div class="decor" style="position:absolute;width:620px;height:620px;border-radius:50%;background:${flip ? b : a};${flip ? 'left:-300px;top:-330px' : 'right:-300px;top:-330px'}"></div>
 <div class="decor" style="position:absolute;width:300px;height:300px;background:${flip ? a : b};transform:rotate(${18 + index * 7}deg);${flip ? 'right:-90px' : 'left:-110px'};bottom:-80px"></div>`;
   }
   if (theme.shapes === 'grid') {
