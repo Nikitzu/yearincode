@@ -5,6 +5,12 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { before } from 'node:test';
+import { findChrome } from '../src/render/chrome.js';
+
+before(async () => {
+  await findChrome();
+});
 
 const guard = pathToFileURL(join(process.cwd(), 'dist-test/test/support/no-network.js')).href;
 
