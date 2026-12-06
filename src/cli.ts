@@ -4,12 +4,12 @@ import { collectStats, writeStats, yearsWithData } from './export.js';
 import { parseOverrides } from './collect/paths.js';
 import { sourcesReport } from './collect/sources-report.js';
 import { defaultMachineName } from './machine.js';
-import { readFile } from 'node:fs/promises';
 import { demoStats } from './demo.js';
 import { checkFfmpeg } from './render/encode.js';
 import { renderVideo } from './render/render.js';
 import { buildPage } from './slides/page.js';
-import { validateStats, type MachineStats } from './stats/schema.js';
+import type { MachineStats } from './stats/schema.js';
+import { loadStatsInputs } from './merge.js';
 import { summarize } from './stats/summarize.js';
 import { story } from './story.js';
 import { loadTheme } from './themes/load.js';
@@ -20,7 +20,7 @@ const USAGE = `yearincode ${pkg.version}
 Usage:
   yearincode                 make your video
   yearincode export          write this machine's stats file
-  yearincode render [files]  make a video from stats files
+  yearincode render <files or folder>  one video from one or more machines
   yearincode sources         show where your session data is looked for
   yearincode --demo          make a video from made-up data
   yearincode theme new <name> --from <theme>   start your own theme
@@ -35,10 +35,6 @@ Options:
   --chrome <path>            use this Chrome instead of downloading one
   --theme <name|file>        editorial, duotone, glass, phosphor, paper, or your theme file
 `;
-
-async function loadStats(files: string[]): Promise<MachineStats[]> {
-  return Promise.all(files.map(async (f) => validateStats(JSON.parse(await readFile(f, 'utf8')), f)));
-}
 
 async function makeVideo(files: MachineStats[], out: string | undefined, chrome: string | undefined, themeSpec = 'editorial'): Promise<void> {
   const theme = await loadTheme(themeSpec);
@@ -123,8 +119,8 @@ export async function main(argv: string[]): Promise<number> {
   }
   if (command === 'render') {
     const files = positionals.slice(1);
-    if (!files.length) throw new Error('render needs one or more .yic.json files');
-    await makeVideo(await loadStats(files), values.out, values.chrome, values.theme);
+    if (!files.length) throw new Error('render needs .yic.json files or a folder that holds them');
+    await makeVideo(await loadStatsInputs(files), values.out, values.chrome, values.theme);
     return 0;
   }
   console.log(USAGE);
