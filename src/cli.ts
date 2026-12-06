@@ -39,6 +39,7 @@ Usage:
 Options:
   --year <year>              the year to wrap (default: this year)
   --path <source>=<folder>   read a source from another folder
+  --claude-export <zip>      add chats from a Claude app data export
   --to <folder>              where export writes the stats file (default: here)
   --name <name>              machine name in the stats file
   --out <file>               where to write the video
@@ -82,6 +83,7 @@ export async function main(argv: string[]): Promise<number> {
       machines: { type: 'string' },
       folder: { type: 'string' },
       file: { type: 'string' },
+      'claude-export': { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -98,7 +100,7 @@ export async function main(argv: string[]): Promise<number> {
     const year = values.year ? Number(values.year) : new Date().getFullYear();
     if (!Number.isInteger(year)) throw new Error('--year must be a year, like 2026');
     const machine = values.name ?? defaultMachineName();
-    const { stats, reports } = await collectStats({ year, machine, overrides: parseOverrides(values.path) });
+    const { stats, reports } = await collectStats({ year, machine, overrides: parseOverrides(values.path), claudeExport: values['claude-export'] });
     for (const { source, dir, report } of reports) {
       if (!dir) console.error(`  - ${source}: not found (run "yearincode sources")`);
       else console.error(`  - ${source}: ${report.files} files${report.skippedLines ? `, skipped ${report.skippedLines} unreadable lines` : ''}`);
@@ -131,7 +133,7 @@ export async function main(argv: string[]): Promise<number> {
     let file = values.file;
     if (!file) {
       const year = values.year ? Number(values.year) : new Date().getFullYear();
-      const { stats } = await collectStats({ year, machine: values.name ?? defaultMachineName(), overrides: parseOverrides(values.path) });
+      const { stats } = await collectStats({ year, machine: values.name ?? defaultMachineName(), overrides: parseOverrides(values.path), claudeExport: values['claude-export'] });
       file = await writeStats(stats, await mkdtemp(join(tmpdir(), 'yearincode-send-')));
     }
     await sendStats({ code, file, to: values.to });
@@ -139,7 +141,7 @@ export async function main(argv: string[]): Promise<number> {
     return 0;
   }
   if (command === 'sources') {
-    console.log(await sourcesReport(parseOverrides(values.path)));
+    console.log(await sourcesReport(parseOverrides(values.path), values['claude-export']));
     return 0;
   }
   if (command === 'theme') {
@@ -171,7 +173,7 @@ export async function main(argv: string[]): Promise<number> {
     const config = readConfig() ?? (await setup({ machines: values.machines, folder: values.folder }));
     const year = values.year ? Number(values.year) : new Date().getFullYear();
     const machine = values.name ?? defaultMachineName();
-    const { stats } = await collectStats({ year, machine, overrides: parseOverrides(values.path) });
+    const { stats } = await collectStats({ year, machine, overrides: parseOverrides(values.path), claudeExport: values['claude-export'] });
     if (config.machines === 'one') {
       if (!stats.sessions.length) throw new Error(`no prompts in ${year} on this machine; run "yearincode sources"`);
       await makeVideo([stats], values.out, values.chrome, values.theme);
