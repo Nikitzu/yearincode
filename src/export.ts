@@ -10,6 +10,16 @@ export interface CollectResult {
   reports: { source: string; dir?: string; report: ReadReport }[];
 }
 
+export async function yearsWithData(overrides: Record<string, string>): Promise<number[]> {
+  const years = new Set<number>();
+  for (const reader of READERS) {
+    const dir = resolveDir(reader, overrides);
+    if (!dir) continue;
+    for await (const e of reader.read(dir, { skippedLines: 0, files: 0 })) if (e.kind === 'prompt') years.add(e.at.getFullYear());
+  }
+  return [...years].sort();
+}
+
 export async function collectStats(opts: { year: number; machine: string; overrides: Record<string, string> }): Promise<CollectResult> {
   const events: Event[] = [];
   const reports: CollectResult['reports'] = [];
