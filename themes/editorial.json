@@ -1,0 +1,23 @@
+{
+  "name": "Warm Editorial",
+  "colors": {
+    "background": "#F4EDE4",
+    "backgroundAlt": "#1F1A17",
+    "text": "#1F1A17",
+    "textAlt": "#F4EDE4",
+    "accent": "#D9643A",
+    "muted": "#6E655D"
+  },
+  "fonts": {
+    "display": "EB Garamond Italic",
+    "body": "Inter",
+    "numbers": "Inter ExtraBold"
+  },
+  "background": {
+    "style": "flat"
+  },
+  "shapes": "none",
+  "radius": 4,
+  "motion": "normal",
+  "alternate": true
+}

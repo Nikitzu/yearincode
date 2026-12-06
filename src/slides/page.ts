@@ -16,6 +16,8 @@ import { tools } from './tools.js';
 import { moments } from './moments.js';
 import { summary } from './summary.js';
 import type { Slide } from './types.js';
+import type { Theme } from '../themes/schema.js';
+import { backgroundCss, shapesHtml } from './decor.js';
 
 export const SLIDES: Slide[] = [intro, prompts, months, lines, hours, streak, models, tokens, tools, moments, summary];
 
@@ -25,17 +27,22 @@ export interface Page {
   holdTimes: number[];
 }
 
-const THEME = { background: '#F4EDE4', backgroundAlt: '#1F1A17', text: '#1F1A17', textAlt: '#F4EDE4', accent: '#D9643A' };
 const FAMILIES: Record<string, string> = { inter: 'Inter', 'eb-garamond': 'EB Garamond', 'jetbrains-mono': 'JetBrains Mono' };
 
-function fontFaces(): string {
+function fontFaces(theme: Theme): string {
   const dir = join(packageRoot(), 'fonts');
-  return readdirSync(dir)
+  const bundled = readdirSync(dir)
     .map((f) => f.match(/^(.*)-latin-(\d+)-(normal|italic)\.woff2$/))
     .filter((m): m is RegExpMatchArray => !!m)
-    .map((m) => `@font-face{font-family:"${FAMILIES[m[1]] ?? m[1]}";src:url("${pathToFileURL(join(dir, m[0])).href}") format("woff2");font-weight:${m[2]};font-style:${m[3]};}`)
-    .join('\n');
+    .map((m) => `@font-face{font-family:"${FAMILIES[m[1]] ?? m[1]}";src:url("${pathToFileURL(join(dir, m[0])).href}") format("woff2");font-weight:${m[2]};font-style:${m[3]};}`);
+  const custom = Object.values(theme.fonts)
+    .filter((f) => f.file)
+    .map((f) => `@font-face{font-family:"${f.family}";src:url("${pathToFileURL(f.file!).href}") format("woff2");}`);
+  return [...bundled, ...custom].join('\n');
 }
+
+const SPEED = { calm: 0.8, normal: 1, lively: 1.25 };
+const font = (f: Theme['fonts'][keyof Theme['fonts']]) => `font-family:"${f.family}",sans-serif;font-weight:${f.weight};font-style:${f.style}`;
 
 const RUNTIME = `
 const Y = {
@@ -61,13 +68,15 @@ const Y = {
 };
 `;
 
-export function buildPage(data: SlideData, slides: Slide[] = SLIDES): Page {
+export function buildPage(data: SlideData, theme: Theme, slides: Slide[] = SLIDES): Page {
+  const c = theme.colors;
+  const dark = (s: Slide) => theme.alternate && s.dark;
   const starts = slides.map((_, i) => i * SLIDE_SECONDS);
   const durations = slides.map((_, i) => (i === slides.length - 1 ? LAST_SLIDE_SECONDS : SLIDE_SECONDS + FADE_SECONDS));
   const duration = starts[starts.length - 1] + LAST_SLIDE_SECONDS;
   const sections = slides
-    .map((s, i) => `<section id="${s.id}" class="slide ${s.dark ? 'dark' : 'light'}" style="z-index:${i + 1}">
-  <div class="bg"></div>
+    .map((s, i) => `<section id="${s.id}" class="slide ${dark(s) ? 'dark' : 'light'}" style="z-index:${i + 1}">
+  <div class="bg"></div>${shapesHtml(theme, i)}
   <div class="hdr">Year in code · ${data.year}</div><div class="num">${i + 1}/${slides.length}</div>
   <div class="body" id="${s.id}-body">${s.html(data)}</div>
 </section>`)
@@ -76,49 +85,48 @@ export function buildPage(data: SlideData, slides: Slide[] = SLIDES): Page {
     .map((s, i) => `{ el: document.getElementById('${s.id}'), start: ${starts[i]}, dur: ${durations[i]}, first: ${i === 0}, seek: function (local, $, Y, s) {${s.browserSeekBody}\n} }`)
     .join(',\n');
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>
-${fontFaces()}
+${fontFaces(theme)}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:${WIDTH}px;height:${HEIGHT}px;overflow:hidden;background:${THEME.background}}
-.slide{position:absolute;inset:0;display:none;font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+html,body{width:${WIDTH}px;height:${HEIGHT}px;overflow:hidden;background:${c.background}}
+.slide{position:absolute;inset:0;display:none;${font(theme.fonts.body)};font-variant-numeric:tabular-nums;--r:${theme.radius}px}
 .slide .bg{position:absolute;inset:0}
-.light{color:${THEME.text}} .light .bg{background:${THEME.background}}
-.dark{color:${THEME.textAlt}} .dark .bg{background:${THEME.backgroundAlt}}
+.light{color:${c.text};--fg:${c.text};--base:${c.background}} .light .bg{${backgroundCss(theme, c.background)}}
+.dark{color:${c.textAlt};--fg:${c.textAlt};--base:${c.backgroundAlt}} .dark .bg{${backgroundCss(theme, c.backgroundAlt)}}
+.hdr,.num,.label,.axis{color:${c.muted}} .dark .hdr,.dark .num,.dark .label,.dark .axis{color:color-mix(in srgb,${c.textAlt} 60%,transparent)}
 .hdr,.num{position:absolute;top:${SAFE.top + 22}px;font-size:28px;letter-spacing:4px;text-transform:uppercase}
 .hdr{left:${SAFE.left}px} .num{right:${WIDTH - SAFE.right}px;letter-spacing:0}
 .body{position:absolute;left:${SAFE.left}px;right:${WIDTH - SAFE.right}px;top:${SAFE.top + 112}px;bottom:${HEIGHT - SAFE.bottom + 40}px;display:flex;flex-direction:column;justify-content:center}
-.serif{font-family:"EB Garamond",serif;font-style:italic;font-weight:400}
+.serif{${font(theme.fonts.display)}}
+.big,.huge,.title,.mid,.cell-v,.card-value,.strong{${font(theme.fonts.numbers)}}
 .l{font-size:72px}.xl{font-size:80px}
-.title{font-size:100px;font-weight:900;letter-spacing:-4px;line-height:1.05}
-.huge{font-size:250px;font-weight:900;letter-spacing:-10px;line-height:1}
-.big{font-size:170px;font-weight:800;letter-spacing:-7px;line-height:1.05}
+.title{font-size:100px;letter-spacing:-4px;line-height:1.05}
+.huge{font-size:250px;letter-spacing:-10px;line-height:1}
+.big{font-size:170px;letter-spacing:-7px;line-height:1.05}
 .sub{font-size:38px;margin-top:40px}
-.accent{color:${THEME.accent}}
+.accent{color:${c.accent}}
 .m{font-size:64px}.s{font-size:56px}
-.mid{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.1}
-.strong{font-size:56px;font-weight:800;margin-top:40px}
+.mid{font-size:96px;letter-spacing:-3px;line-height:1.1}
+.strong{font-size:56px;margin-top:40px}
 .sub.tight{margin-top:12px}
 .note{font-size:40px;margin-top:44px;line-height:1.3}
 .chart{display:flex;align-items:flex-end;margin-top:50px}
-.chart .bar{flex:1;border-radius:4px 4px 0 0;transform-origin:50% 100%;opacity:.35}
-.light .chart .bar{background:${THEME.text}} .dark .chart .bar{background:${THEME.textAlt}}
-.chart .bar.peak{background:${THEME.accent}}
+.chart .bar{flex:1;border-radius:var(--r) var(--r) 0 0;transform-origin:50% 100%;opacity:.35;background:var(--fg)}
+.chart .bar.peak{background:${c.accent}}
 .axis{display:flex;font-size:28px;margin-top:12px;opacity:.6}.axis>div{flex:1;text-align:center}
 .axis.spread{justify-content:space-between}
 .dots{display:flex;flex-wrap:wrap;gap:20px;width:640px;margin-top:20px}
-.dot{width:46px;height:46px;border-radius:50%;background:${THEME.accent}}
+.dot{width:46px;height:46px;border-radius:50%;background:${c.accent}}
 .divider{margin-top:56px;padding-top:36px;border-top:3px solid currentColor}
 .row{margin-top:30px}
 .row-top{display:flex;align-items:baseline;gap:20px}
-.rank{font-size:30px;font-weight:700;color:${THEME.accent};width:46px}
+.rank{font-size:30px;font-weight:700;color:${c.accent};width:46px}
 .row-name{flex:1;font-size:48px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row-val{font-size:36px;opacity:.75}
-.track{height:12px;margin-top:12px;border-radius:6px;background:currentColor;opacity:1;position:relative}
-.track::before{content:"";position:absolute;inset:0;border-radius:6px}
-.light .track{background:rgba(31,26,23,.12)} .dark .track{background:rgba(244,237,228,.15)}
-.fill{height:100%;background:${THEME.accent};border-radius:6px;transform-origin:0 50%}
+.track{height:12px;margin-top:12px;border-radius:min(var(--r),6px);background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.fill{height:100%;background:${c.accent};border-radius:min(var(--r),6px);transform-origin:0 50%}
 .books{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:56px}
-.book{width:38px;border-radius:3px;transform-origin:50% 100%;background:${THEME.textAlt}}
-.book.hot{background:${THEME.accent};opacity:1 !important}
+.book{width:38px;border-radius:min(var(--r),3px);transform-origin:50% 100%;background:var(--fg)}
+.book.hot{background:${c.accent};opacity:1 !important}
 .card{margin-top:40px;padding-top:28px;border-top:2px solid currentColor}
 .label{font-size:28px;letter-spacing:3px;text-transform:uppercase;opacity:.6}
 .card-value{font-size:72px;font-weight:800;letter-spacing:-2px;line-height:1.15}
@@ -139,11 +147,11 @@ window.__seek = (t) => {
     $('.bg').style.opacity = String(s.first ? 1 : Y.clamp(local / ${FADE_SECONDS}));
     const content = s.first ? 1 : Y.clamp((local - 0.35) / 0.3);
     $('.body').style.opacity = String(content);
-    $('.hdr').style.opacity = $('.num').style.opacity = String(content * 0.55);
-    s.seek(local, $, Y, s.el);
+    $('.hdr').style.opacity = $('.num').style.opacity = String(content);
+    s.seek(local * ${SPEED[theme.motion]}, $, Y, s.el);
   }
 };
-window.__ready = document.fonts.ready.then(() => Promise.all(['400 40px Inter', '700 40px Inter', '800 40px Inter', '900 40px Inter', 'italic 400 40px "EB Garamond"'].map((f) => document.fonts.load(f))));
+window.__ready = document.fonts.ready.then(() => Promise.all(['400 40px Inter', '700 40px Inter', '800 40px Inter', '900 40px Inter', ...${JSON.stringify(Object.values(theme.fonts).map((f) => `${f.style} ${f.weight} 40px "${f.family}"`))}].map((f) => document.fonts.load(f))));
 </script></body></html>`;
   return { html, duration, holdTimes: starts.map((s) => s + 4.0) };
 }

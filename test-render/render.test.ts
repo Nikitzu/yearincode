@@ -10,6 +10,9 @@ import { story } from '../src/story.js';
 import { summarize } from '../src/stats/summarize.js';
 import { demoStats } from '../src/demo.js';
 import { SAFE } from '../src/slides/layout.js';
+import { loadTheme } from '../src/themes/load.js';
+
+const theme = await loadTheme('editorial');
 
 const data = story(summarize([demoStats()]));
 
@@ -24,7 +27,7 @@ test('render: demo video is 1080x1920, 30 fps, silent', () => {
 });
 
 test('render: the same frame twice is byte-identical', async () => {
-  const page = await openPage(buildPage(data));
+  const page = await openPage(buildPage(data, theme));
   try {
     const a = await page.frame(2.0);
     const b = await page.frame(2.0);
@@ -35,7 +38,7 @@ test('render: the same frame twice is byte-identical', async () => {
 });
 
 test('layout: every text box is inside the safe area and at least 28 px', async () => {
-  const page = await openPage(buildPage(data));
+  const page = await openPage(buildPage(data, theme));
   try {
     for (const t of page.holdTimes) {
       const boxes = await page.textBoxes(t);
