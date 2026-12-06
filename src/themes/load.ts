@@ -5,6 +5,16 @@ import { COLOR_KEYS, FONT_KEYS, validateThemeFile, type FontChoice, type Theme, 
 
 export const BUNDLED_FAMILIES = ['Inter', 'EB Garamond', 'JetBrains Mono'];
 const WEIGHTS: Record<string, number> = { Regular: 400, Medium: 500, Bold: 700, ExtraBold: 800, Black: 900 };
+const BUNDLED: Record<string, string[]> = {
+  Inter: ['400-normal', '700-normal', '800-normal', '900-normal'],
+  'EB Garamond': ['400-normal', '400-italic', '500-normal', '500-italic'],
+  'JetBrains Mono': ['400-normal', '700-normal', '800-normal'],
+};
+const label = (key: string) => {
+  const [w, s] = key.split('-');
+  const name = Object.entries(WEIGHTS).find(([, n]) => String(n) === w)![0];
+  return s === 'italic' ? `${name} Italic` : name;
+};
 
 export function builtinThemes(): string[] {
   return ['editorial', 'duotone', 'glass', 'phosphor', 'paper'].filter((n) => existsSync(join(packageRoot(), 'themes', `${n}.json`)));
@@ -40,6 +50,7 @@ function parseFont(value: string, field: string, base: string): FontChoice {
     rest = rest.slice(0, -w[0].length);
   }
   if (!BUNDLED_FAMILIES.includes(rest)) throw new Error(`${field}: "${value}" is not a bundled font (${BUNDLED_FAMILIES.join(', ')}); give a .woff2 file instead`);
+  if (!BUNDLED[rest].includes(`${weight}-${style}`)) throw new Error(`${field}: "${value}" is not bundled; ${rest} comes as ${BUNDLED[rest].map(label).join(', ')}`);
   return { spec: value, family: rest, weight, style };
 }
 

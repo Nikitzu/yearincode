@@ -23,7 +23,7 @@ export async function openPage(built: BuiltPage, opts: { chrome?: string } = {})
   const browser = await puppeteer.launch({
     executablePath: chrome.executablePath,
     headless: chrome.headless,
-    args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--hide-scrollbars', '--disable-lcd-text'],
+    args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--hide-scrollbars', '--disable-lcd-text', '--disable-background-networking', '--disable-component-update', '--disable-domain-reliability', '--disable-sync', '--no-pings', '--metrics-recording-only'],
   });
   const dir = await mkdtemp(join(tmpdir(), 'yearincode-'));
   try {

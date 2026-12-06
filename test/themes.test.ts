@@ -52,6 +52,11 @@ test('themes: a font file next to the theme is used, a missing one is refused', 
   await assert.rejects(loadTheme(put(d, 'bad.json', { extends: 'editorial', fonts: { display: './Missing.woff2' } })), /fonts\.display.*Missing\.woff2/);
 });
 
+test('themes: a weight or style that is not bundled is refused with the ones that are', async () => {
+  await assert.rejects(loadTheme(put(dir(), 'x.json', { extends: 'editorial', fonts: { numbers: 'Inter Medium' } })), /fonts\.numbers.*Regular, Bold, ExtraBold, Black/);
+  await assert.rejects(loadTheme(put(dir(), 'x.json', { extends: 'editorial', fonts: { body: 'JetBrains Mono Italic' } })), /fonts\.body/);
+});
+
 test('themes: contrast is computed like WCAG', () => {
   assert.equal(Math.round(contrast('#000000', '#FFFFFF')), 21);
   assert.equal(contrast('#777777', '#777777'), 1);
