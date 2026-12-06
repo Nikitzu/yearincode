@@ -1,0 +1,9 @@
+{"type":"session","version":3,"id":"pi-sess-1","timestamp":"2026-05-02T08:00:00.000Z","cwd":"/home/MARKERUSER/MARKERPIPROJ"}
+{"type":"model_change","id":"a1","parentId":null,"timestamp":"2026-05-02T08:00:01.000Z","provider":"anthropic","modelId":"claude-sonnet-5-5"}
+{"type":"message","id":"a2","parentId":"a1","timestamp":"2026-05-02T08:01:00.000Z","message":{"role":"user","content":[{"type":"text","text":"MARKERPROMPT pi please"}],"timestamp":1}}
+{"type":"message","id":"a3","parentId":"a2","timestamp":"2026-05-02T08:01:05.000Z","message":{"role":"assistant","api":"anthropic-messages","provider":"anthropic","model":"claude-sonnet-5-5","content":[{"type":"toolCall","id":"c1","name":"bash","arguments":{"command":"ls MARKERPIPROJ"}},{"type":"text","text":"MARKERREPLY"}],"usage":{"input":7,"output":9,"cacheRead":50,"cacheWrite":3,"totalTokens":69},"stopReason":"toolUse","timestamp":2}}
+{"type":"message","id":"a4","parentId":"a3","timestamp":"2026-05-02T08:01:06.000Z","message":{"role":"toolResult","toolCallId":"c1","toolName":"bash","content":[{"type":"text","text":"MARKERTOOLOUTPUT"}],"isError":false,"timestamp":3}}
+{"type":"message", broken
+{"type":"model_change","id":"a5","parentId":"a4","timestamp":"2026-05-02T09:00:00.000Z","provider":"ollama","modelId":"qwen3:8b"}
+{"type":"message","id":"a6","parentId":"a5","timestamp":"2026-05-02T09:01:00.000Z","message":{"role":"user","content":[{"type":"text","text":"MARKERPROMPT local model"}],"timestamp":4}}
+{"type":"message","id":"a7","parentId":"a6","timestamp":"2026-05-02T09:01:04.000Z","message":{"role":"assistant","api":"openai-completions","provider":"ollama","model":"qwen3:8b","content":[{"type":"toolCall","id":"c2","name":"read","arguments":{}}],"usage":{"input":100,"output":100,"cacheRead":0,"cacheWrite":0,"totalTokens":200},"stopReason":"stop","timestamp":5}}

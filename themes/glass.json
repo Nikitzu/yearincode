@@ -1,0 +1,28 @@
+{
+  "name": "Night Glass",
+  "colors": {
+    "background": "#0B0B10",
+    "backgroundAlt": "#15121F",
+    "text": "#FFFFFF",
+    "textAlt": "#FFFFFF",
+    "accent": "#FF8FB1",
+    "muted": "#B4B0C4"
+  },
+  "fonts": {
+    "display": "Inter",
+    "body": "Inter",
+    "numbers": "Inter Bold"
+  },
+  "background": {
+    "style": "glow",
+    "colors": [
+      "#FF2D55",
+      "#7B2FF7",
+      "#FF8A00"
+    ]
+  },
+  "shapes": "none",
+  "radius": 14,
+  "motion": "calm",
+  "alternate": true
+}

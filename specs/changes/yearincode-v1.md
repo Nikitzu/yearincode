@@ -138,7 +138,7 @@ WHILE in several-machines mode THE SYSTEM SHALL export into the chosen collectio
 WHEN rendering several stats files THE SYSTEM SHALL sum them into one set of stats, counting a session that appears in more than one file once.
 
 ### LAN collect
-WHEN the user runs `yearincode collect` THE SYSTEM SHALL listen on the local network, show a short code, accept only valid stats files up to 1 MB encrypted with a key derived from that code, and stop after 10 minutes.
+WHEN the user runs `yearincode collect` THE SYSTEM SHALL listen on the local network, show a short code, accept only valid stats files up to 8 MB encrypted with a key derived from that code, and stop after 10 minutes or 20 failed attempts.
 
 ### LAN send
 WHEN the user runs `yearincode send <code>` THE SYSTEM SHALL find the collector on the local network and send this machine's stats file encrypted with the key derived from the code.
@@ -215,6 +215,10 @@ THE SYSTEM SHALL not use "Claude", "Claude Code" or "Anthropic" in its name, pac
 - Licence: MIT. No credit to other wrapped tools, and no code copied from them.
 - Publishing: like metalmind. Unscoped public npm package, version bumped by hand, tag `v<version>` triggers `publish.yml` (macOS, OIDC trusted publisher, provenance, tag must match package.json, test and build first); `ci.yml` on PRs and main. First publish may need to be manual. Publishing is done by the user, not in this change.
 - Language: TypeScript, node:test, no GSAP. Platforms: macOS, Linux, Windows.
+- Theme colors may add an optional `accentAlt` used on dark slides (defaults to `accent`), so two-color themes like Bold Duotone stay readable.
+- Big text shrinks to fit its line and a slide shrinks its headlines to fit its height, never below 28 px, so long numbers and wide fonts stay inside the safe area.
+- LAN transfer limit raised from 1 MB to 8 MB: a real stats file with 537 sessions is 235 KB, so heavy users could pass 1 MB. The collector also stops after 20 failed attempts so a code cannot be guessed.
+- The stats file keeps counts per session (not only totals) so merging can count a shared session once; totals are derived at render time.
 
 ## Open Questions
 None.
