@@ -12,6 +12,7 @@ import { validateStats, type MachineStats } from './stats/schema.js';
 import { summarize } from './stats/summarize.js';
 import { story } from './story.js';
 import { loadTheme } from './themes/load.js';
+import { newTheme, previewTheme } from './themes/cli.js';
 
 const USAGE = `yearincode ${pkg.version}
 
@@ -21,6 +22,8 @@ Usage:
   yearincode render [files]  make a video from stats files
   yearincode sources         show where your session data is looked for
   yearincode --demo          make a video from made-up data
+  yearincode theme new <name> --from <theme>   start your own theme
+  yearincode theme preview <theme>             one image per slide, in seconds
 
 Options:
   --year <year>              the year to wrap (default: this year)
@@ -68,6 +71,7 @@ export async function main(argv: string[]): Promise<number> {
       demo: { type: 'boolean' },
       chrome: { type: 'string' },
       theme: { type: 'string' },
+      from: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -92,6 +96,21 @@ export async function main(argv: string[]): Promise<number> {
     const path = await writeStats(stats, values.to ?? '.');
     console.log(`wrote ${path} (${stats.sessions.length} sessions in ${year})`);
     return 0;
+  }
+  if (command === 'theme') {
+    const [, sub, arg] = positionals;
+    if (sub === 'new' && arg) {
+      console.log(`wrote ${await newTheme(arg, values.from ?? 'editorial', values.to ?? '.')}`);
+      return 0;
+    }
+    if (sub === 'preview' && arg) {
+      const theme = await loadTheme(arg);
+      const dir = values.to ?? `${theme.name.toLowerCase().replace(/\W+/g, '-')}-preview`;
+      const files = await previewTheme(arg, dir, values.chrome);
+      console.log(`wrote ${files.length} images to ${dir}`);
+      return 0;
+    }
+    throw new Error('usage: yearincode theme new <name> --from <theme>, or yearincode theme preview <theme>');
   }
   if (values.demo) {
     await makeVideo([demoStats()], values.out, values.chrome, values.theme);
