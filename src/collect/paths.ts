@@ -3,8 +3,9 @@ import { homedir } from 'node:os';
 import type { Reader } from '../events.js';
 import { claudeCode } from './claude-code.js';
 import { pi } from './pi.js';
+import { cowork } from './cowork.js';
 
-export const READERS: Reader[] = [claudeCode, pi];
+export const READERS: Reader[] = [claudeCode, pi, cowork];
 
 export function parseOverrides(values: string[] = []): Record<string, string> {
   const out: Record<string, string> = {};
