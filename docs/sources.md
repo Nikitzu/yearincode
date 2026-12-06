@@ -6,6 +6,7 @@ yearincode reads logs that coding tools keep on your computer. Run `yearincode s
 | --- | --- | --- |
 | Claude Code | `~/.claude/projects` (Windows: `%USERPROFILE%\\.claude\\projects`) | `CLAUDE_CONFIG_DIR` or `--path claude-code=<folder>` |
 | pi | `~/.pi/agent/sessions` | `PI_CODING_AGENT_DIR` or `--path pi=<folder>` |
+| Claude app chats | a data export you download | `--claude-export <zip>` |
 
 ## Claude Code
 
@@ -17,9 +18,18 @@ Claude Code removes old session logs after a while (the `cleanupPeriodDays` sett
 
 Only messages sent to Claude models are counted. Sessions with other providers are skipped.
 
+## Claude app chats
+
+Chats in the Claude app (web, desktop, phone) are stored by Anthropic, not on your computer. To include them, download your data: in the Claude app open Settings → Privacy → Export data. You get a zip by email. Then:
+
+```bash
+yearincode --claude-export ~/Downloads/data-2026-12-06.zip
+```
+
+yearincode reads only the dates and who sent each message. The text stays in the zip.
+
 ## Not available locally
 
-- Chats in the Claude app on the web, desktop or phone are stored by Anthropic, not on your computer.
 - Claude Code sessions in the cloud (claude.ai/code) run remotely.
 
 ## Data on another disk or computer

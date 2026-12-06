@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { Event, ReadReport } from './events.js';
 import { READERS, resolveDir } from './collect/paths.js';
 import { aggregate } from './stats/aggregate.js';
+import { readClaudeExport } from './collect/claude-export.js';
 import type { MachineStats } from './stats/schema.js';
 
 export interface CollectResult {
@@ -20,7 +21,7 @@ export async function yearsWithData(overrides: Record<string, string>): Promise<
   return [...years].sort();
 }
 
-export async function collectStats(opts: { year: number; machine: string; overrides: Record<string, string> }): Promise<CollectResult> {
+export async function collectStats(opts: { year: number; machine: string; overrides: Record<string, string>; claudeExport?: string }): Promise<CollectResult> {
   const events: Event[] = [];
   const reports: CollectResult['reports'] = [];
   for (const reader of READERS) {
@@ -29,6 +30,11 @@ export async function collectStats(opts: { year: number; machine: string; overri
     reports.push({ source: reader.name, dir, report });
     if (!dir) continue;
     for await (const e of reader.read(dir, report, new Date(opts.year, 0, 1))) events.push(e);
+  }
+  if (opts.claudeExport) {
+    const report: ReadReport = { skippedLines: 0, files: 0 };
+    reports.push({ source: 'claude-app', dir: opts.claudeExport, report });
+    for await (const e of readClaudeExport(opts.claudeExport, report)) events.push(e);
   }
   return { stats: aggregate(events, { year: opts.year, machine: opts.machine }), reports };
 }

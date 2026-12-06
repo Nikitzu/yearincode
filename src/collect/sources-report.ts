@@ -2,10 +2,11 @@ import { stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { jsonlFiles } from './jsonl.js';
 import { READERS } from './paths.js';
+import { readClaudeExport } from './claude-export.js';
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
-export async function sourcesReport(overrides: Record<string, string>, env = process.env, platform = process.platform, home = homedir()): Promise<string> {
+export async function sourcesReport(overrides: Record<string, string>, claudeExport?: string, env = process.env, platform = process.platform, home = homedir()): Promise<string> {
   const lines: string[] = [];
   for (const r of READERS) {
     const candidates = overrides[r.name] ? [overrides[r.name]] : r.defaultPaths(platform, env, home);
@@ -31,7 +32,18 @@ export async function sourcesReport(overrides: Record<string, string>, env = pro
     else lines.push(`✗ ${r.label.padEnd(12)} not found, looked in ${candidates.join(', ')}`);
     lines.push(`  ${r.hint}`);
   }
-  lines.push('✗ Claude app   not given: in the Claude app open Settings → Privacy → Export data, then pass --claude-export <zip>');
+  if (claudeExport) {
+    const report = { skippedLines: 0, files: 0 };
+    const chats = new Set<string>();
+    try {
+      for await (const e of readClaudeExport(claudeExport, report)) chats.add(e.session);
+      lines.push(`✓ ${'Claude app'.padEnd(12)} ${claudeExport}   ${chats.size} conversations`);
+    } catch (err) {
+      lines.push(`✗ ${'Claude app'.padEnd(12)} ${(err as Error).message}`);
+    }
+  } else {
+    lines.push('✗ Claude app   not given: in the Claude app open Settings → Privacy → Export data, then pass --claude-export <zip>');
+  }
   lines.push('? Cowork       not read yet');
   return lines.join('\n');
 }
