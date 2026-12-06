@@ -3,6 +3,14 @@ import pkg from '../package.json' with { type: 'json' };
 import { collectStats, writeStats } from './export.js';
 import { parseOverrides } from './collect/paths.js';
 import { defaultMachineName } from './machine.js';
+import { readFile } from 'node:fs/promises';
+import { demoStats } from './demo.js';
+import { checkFfmpeg } from './render/encode.js';
+import { renderVideo } from './render/render.js';
+import { buildPage } from './slides/page.js';
+import { validateStats, type MachineStats } from './stats/schema.js';
+import { summarize } from './stats/summarize.js';
+import { story } from './story.js';
 
 const USAGE = `yearincode ${pkg.version}
 
@@ -18,7 +26,30 @@ Options:
   --path <source>=<folder>   read a source from another folder
   --to <folder>              where export writes the stats file (default: here)
   --name <name>              machine name in the stats file
+  --out <file>               where to write the video
+  --chrome <path>            use this Chrome instead of downloading one
 `;
+
+async function loadStats(files: string[]): Promise<MachineStats[]> {
+  return Promise.all(files.map(async (f) => validateStats(JSON.parse(await readFile(f, 'utf8')), f)));
+}
+
+async function makeVideo(files: MachineStats[], out: string | undefined, chrome: string | undefined): Promise<void> {
+  checkFfmpeg();
+  const data = story(summarize(files));
+  const target = out ?? `year-in-code-${data.year}.mp4`;
+  let last = -1;
+  await renderVideo(buildPage(data), target, {
+    chrome,
+    progress: (done, total) => {
+      const pct = Math.floor((done / total) * 10) * 10;
+      if (pct !== last && process.stderr.isTTY) process.stderr.write(`\r  drawing frames ${pct}%`);
+      last = pct;
+    },
+  });
+  if (process.stderr.isTTY) process.stderr.write('\n');
+  console.log(`wrote ${target}`);
+}
 
 export async function main(argv: string[]): Promise<number> {
   const { values, positionals } = parseArgs({
@@ -30,6 +61,9 @@ export async function main(argv: string[]): Promise<number> {
       path: { type: 'string', multiple: true },
       to: { type: 'string' },
       name: { type: 'string' },
+      out: { type: 'string' },
+      demo: { type: 'boolean' },
+      chrome: { type: 'string' },
     },
     allowPositionals: true,
   });
@@ -49,6 +83,16 @@ export async function main(argv: string[]): Promise<number> {
     }
     const path = await writeStats(stats, values.to ?? '.');
     console.log(`wrote ${path} (${stats.sessions.length} sessions in ${year})`);
+    return 0;
+  }
+  if (values.demo) {
+    await makeVideo([demoStats()], values.out, values.chrome);
+    return 0;
+  }
+  if (command === 'render') {
+    const files = positionals.slice(1);
+    if (!files.length) throw new Error('render needs one or more .yic.json files');
+    await makeVideo(await loadStats(files), values.out, values.chrome);
     return 0;
   }
   console.log(USAGE);
