@@ -25,7 +25,7 @@ npm install -g yearincode
 yearincode
 ```
 
-With pnpm: `pnpm dlx yearincode`, or `pnpm add -g yearincode`. The commands below work the same way with `npx yearincode` in front instead of `yearincode`.
+With pnpm: `pnpm dlx yearincode`, or `pnpm add -g yearincode`. If you didn't install it, write `npx yearincode` wherever the commands below say `yearincode`.
 
 ## Quick start
 
