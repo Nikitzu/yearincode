@@ -17,4 +17,5 @@ THE SYSTEM SHALL count lines of code from the edits Claude requested: every line
 
 ## Clarifications
 - Book word counts are common public estimates, rounded, and shown with "about" where words are shown.
+- Brandon Sanderson's Stormlight Archive books were added from Coppermind and Wikipedia figures. Neal Asher was left out because no published word counts were found, only page counts that vary by edition.
 - Prompt counts stay as they are; only lines of code follow claude-wrapped's rule.

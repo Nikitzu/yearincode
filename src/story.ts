@@ -108,9 +108,14 @@ export const BOOKS = [
   { title: 'Moby-Dick', words: 206_000 },
   { title: 'A Game of Thrones', words: 298_000 },
   { title: 'Don Quixote', words: 345_000 },
+  { title: 'The Way of Kings', words: 384_000 },
+  { title: 'Words of Radiance', words: 399_000 },
+  { title: 'Oathbringer', words: 455_000 },
+  { title: 'Rhythm of War', words: 456_000 },
   { title: 'The Lord of the Rings', words: 481_000 },
   { title: 'War and Peace', words: 587_000 },
   { title: 'the whole Harry Potter series', words: 1_084_000 },
+  { title: 'the first four Stormlight Archive books', words: 1_694_000 },
 ];
 
 export interface Book {
