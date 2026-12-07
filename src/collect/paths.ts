@@ -7,8 +7,9 @@ import { cowork } from './cowork.js';
 import { codex } from './codex.js';
 import { opencode } from './opencode.js';
 import { cursor } from './cursor.js';
+import { geminiCli } from './gemini-cli.js';
 
-export const READERS: Reader[] = [claudeCode, pi, cowork, codex, opencode, cursor];
+export const READERS: Reader[] = [claudeCode, pi, cowork, codex, opencode, cursor, geminiCli];
 
 export function parseOverrides(values: string[] = []): Record<string, string> {
   const out: Record<string, string> = {};

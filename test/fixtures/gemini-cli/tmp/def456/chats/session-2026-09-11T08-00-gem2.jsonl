@@ -1,0 +1,5 @@
+{"sessionId":"gem-2","projectHash":"MARKERHASH2","startTime":"2026-09-11T08:00:00.000Z","lastUpdated":"2026-09-11T08:00:00.000Z"}
+{"id":"u2","timestamp":"2026-09-11T08:00:00.000Z","type":"user","content":"MARKERPROMPT"}
+{"id":"g2","timestamp":"2026-09-11T08:00:03.000Z","type":"gemini","content":"MARKERREPLY partial","model":"gemini-3-flash"}
+{"id":"g2","timestamp":"2026-09-11T08:00:03.000Z","type":"gemini","content":"MARKERREPLY full","model":"gemini-3-flash","tokens":{"input":30,"output":6,"cached":0,"thoughts":0,"total":36},"toolCalls":[{"id":"a","name":"replace"},{"id":"b","name":"run_shell_command"}]}
+{oops

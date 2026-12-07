@@ -1,0 +1,49 @@
+{
+  "sessionId": "gem-1",
+  "projectHash": "MARKERHASH",
+  "startTime": "2026-09-10T08:00:00.000Z",
+  "lastUpdated": "2026-09-10T08:05:00.000Z",
+  "messages": [
+    {
+      "id": "u1",
+      "timestamp": "2026-09-10T08:00:00.000Z",
+      "type": "user",
+      "content": [
+        {
+          "text": "MARKERPROMPT gemini"
+        }
+      ]
+    },
+    {
+      "id": "g1",
+      "timestamp": "2026-09-10T08:00:04.000Z",
+      "type": "gemini",
+      "content": "MARKERREPLY",
+      "model": "gemini-3-pro",
+      "tokens": {
+        "input": 50,
+        "output": 10,
+        "cached": 20,
+        "thoughts": 5,
+        "tool": 0,
+        "total": 65
+      },
+      "toolCalls": [
+        {
+          "id": "tc1",
+          "name": "read_file",
+          "args": {
+            "path": "/Users/MARKERUSER/x"
+          },
+          "timestamp": "2026-09-10T08:00:03.000Z"
+        }
+      ]
+    },
+    {
+      "id": "i1",
+      "timestamp": "2026-09-10T08:00:05.000Z",
+      "type": "info",
+      "content": "MARKERINFO"
+    }
+  ]
+}
