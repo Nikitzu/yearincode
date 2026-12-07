@@ -26,7 +26,7 @@ test('claude-code: reads prompts, replies, tokens, tools, lines and PRs per sess
   assert.deepEqual(a.hours, { '9': 1, '2': 1 });
   assert.deepEqual(a.tokens, [11, 22, 100, 5]);
   assert.deepEqual(a.models, { 'claude-opus-4-8': 33 });
-  assert.deepEqual(a.tools, { Edit: 1 });
+  assert.deepEqual(a.tools, { Edit: 1, Write: 1 });
   assert.deepEqual(a.lines, [5, 1]);
   assert.equal(a.prs.length, 1);
   assert.match(a.prs[0], /^[0-9a-f]{12}$/);
@@ -42,6 +42,16 @@ test('claude-code: sessions started by other apps count as claude-code-sdk, othe
   assert.deepEqual(b.days, { '2026-04-01': [1, 1] });
   assert.deepEqual(b.tools, { Bash: 1 });
   assert.equal(stats.sessions.length, 2);
+});
+
+test('claude-code: lines follow the requested edits', async () => {
+  const { countEditLines } = await import('../src/collect/claude-code.js');
+  assert.deepEqual(countEditLines('Write', { content: 'a\nb\nc' }), { added: 3, removed: 0 });
+  assert.deepEqual(countEditLines('NotebookEdit', { new_source: 'x\ny' }), { added: 2, removed: 0 });
+  assert.deepEqual(countEditLines('Edit', { old_string: 'a\nb\nb', new_string: 'b\na\nc' }), { added: 1, removed: 1 });
+  assert.deepEqual(countEditLines('MultiEdit', { edits: [{ old_string: 'x', new_string: 'y' }, { old_string: '', new_string: 'p\nq' }] }), { added: 3, removed: 1 });
+  assert.deepEqual(countEditLines('Bash', { command: 'ls' }), { added: 0, removed: 0 });
+  assert.deepEqual(countEditLines('Edit', 'nonsense'), { added: 0, removed: 0 });
 });
 
 test('claude-code: projects are hashed and distinct', async () => {

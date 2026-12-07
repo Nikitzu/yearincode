@@ -54,6 +54,7 @@ test('story: every slide value is present for demo data', () => {
   assert.ok(d.moments.length >= 1 && d.moments.length <= 3);
   assert.ok(d.persona.name.startsWith('The '));
   assert.match(d.weekdayShare.toString(), /^\d+$/);
+  assert.ok(d.words > 0 && d.book.title.length > 0);
 });
 
 test('story: sources line appears only with more than one source or machine', () => {
@@ -61,6 +62,16 @@ test('story: sources line appears only with more than one source or machine', ()
   assert.equal(one.sourcesLine, undefined);
   const two = story(summarize([demoStats(), { ...demoStats(2026), machine: 'linux-0001', sessions: [] }]));
   assert.match(two.sourcesLine!, /2 machines/);
+});
+
+test('story: the book comparison is a real book, stable for the same stats', async () => {
+  const { pickBook, BOOKS } = await import('../src/story.js');
+  const a = pickBook(59_000_000, 'seed-1');
+  assert.deepEqual(a, pickBook(59_000_000, 'seed-1'));
+  assert.ok(BOOKS.some((b) => b.title === a.title));
+  assert.ok((a.times ?? 0) >= 2, 'times ' + a.times);
+  const tiny = pickBook(20_000, 'seed-1');
+  assert.ok(tiny.percent !== undefined && tiny.percent < 100, JSON.stringify(tiny));
 });
 
 test('story: projects line never names a project', () => {

@@ -27,7 +27,8 @@ export interface SlideData {
   modelsLine: string;
   tokensLabel: string;
   cacheShare: number;
-  novels: number;
+  words: number;
+  book: Book;
   tools: { name: string; calls: number }[];
   toolCalls: number;
   moments: { label: string; value: string; detail: string }[];
@@ -98,6 +99,39 @@ export function persona(p: { nightShare: number; weekendShare: number; streak: n
   return { name: 'The Builder', line: 'Steady weeks, real progress. You kept shipping.' };
 }
 
+export const BOOKS = [
+  { title: 'The Great Gatsby', words: 47_000 },
+  { title: 'Nineteen Eighty-Four', words: 89_000 },
+  { title: 'The Hobbit', words: 95_000 },
+  { title: 'Pride and Prejudice', words: 122_000 },
+  { title: 'Dune', words: 188_000 },
+  { title: 'Moby-Dick', words: 206_000 },
+  { title: 'A Game of Thrones', words: 298_000 },
+  { title: 'Don Quixote', words: 345_000 },
+  { title: 'The Lord of the Rings', words: 481_000 },
+  { title: 'War and Peace', words: 587_000 },
+  { title: 'the whole Harry Potter series', words: 1_084_000 },
+];
+
+export interface Book {
+  title: string;
+  times?: number;
+  percent?: number;
+}
+
+export function pickBook(words: number, seed: string): Book {
+  const fits = BOOKS.filter((b) => words / b.words >= 2 && words / b.words < 1000);
+  if (!fits.length) {
+    const smallest = BOOKS[0];
+    if (words < smallest.words * 2) return words >= smallest.words ? { title: smallest.title, times: Math.round(words / smallest.words) } : { title: smallest.title, percent: Math.max(1, Math.round((words / smallest.words) * 100)) };
+    const largest = BOOKS[BOOKS.length - 1];
+    return { title: largest.title, times: Math.round(words / largest.words) };
+  }
+  const hash = [...seed].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  const b = fits[hash % fits.length];
+  return { title: b.title, times: Math.round(words / b.words) };
+}
+
 export function compact(n: number): string {
   for (const [div, unit] of [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']] as const) {
     if (n >= div) return `${(n / div).toFixed(1).replace(/\.0$/, '')}${unit}`;
@@ -161,7 +195,8 @@ export function story(s: Summary): SlideData {
     modelsLine: models.length >= 3 && models[0].share - models[2].share <= 1 ? 'A three-way tie at the top.' : `${models[0]?.name ?? 'Claude'} led the way.`,
     tokensLabel: compact(s.tokens.reduce((a, b) => a + b, 0)),
     cacheShare: readTokens ? pct(s.tokens[2] / readTokens) : 0,
-    novels: Math.round((s.tokens[1] * 0.75) / 90000),
+    words: Math.round(s.tokens[1] * 0.75),
+    book: pickBook(Math.round(s.tokens[1] * 0.75), `${s.year}:${s.prompts}:${s.tokens[1]}`),
     tools,
     toolCalls: Object.values(s.tools).reduce((a, b) => a + b, 0),
     moments,
