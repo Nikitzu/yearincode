@@ -5,11 +5,11 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-test('render: the full demo video is 51.5 s', () => {
+test('render: the full demo video is 56 s', () => {
   const out = join(mkdtempSync(join(tmpdir(), 'yic-f-')), 'demo.mp4');
   execFileSync(process.execPath, ['dist/cli.js', '--demo', '--out', out], { stdio: 'inherit' });
   const d = Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', out], { encoding: 'utf8' }));
-  assert.ok(d >= 51.4 && d <= 51.6, 'duration ' + d);
+  assert.ok(d >= 55.9 && d <= 56.1, 'duration ' + d);
 });
 
 test('export: a year with no data says so and lists the years that have data', () => {

@@ -4,8 +4,8 @@ export const intro: Slide = {
   id: 'intro',
   dark: false,
   html: (d) => `
-    <div class="serif l" id="intro-l1">Your year with</div>
-    <div class="title" id="intro-l2">Claude Code</div>
+    <div class="serif l" id="intro-l1">Your year in</div>
+    <div class="title" id="intro-l2">AI coding</div>
     <div class="huge accent" id="intro-year">${d.year}</div>`,
   browserSeekBody: `
     const k = Y.ease(Y.clamp(local / 1.2));

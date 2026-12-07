@@ -13,6 +13,28 @@ test('story: model names read like people say them', () => {
   assert.equal(prettyModel('claude-3-5-sonnet-20241022'), 'Sonnet 3.5');
   assert.equal(prettyModel('claude-haiku-4-5-20251001'), 'Haiku 4.5');
   assert.equal(prettyModel('gpt-x'), 'gpt-x');
+  assert.equal(prettyModel('gpt-5.5'), 'GPT-5.5');
+  assert.equal(prettyModel('gpt-5.2-codex'), 'GPT-5.2 Codex');
+  assert.equal(prettyModel('gemini-3-pro'), 'Gemini 3 Pro');
+  assert.equal(prettyModel('gemini-2.5-flash'), 'Gemini 2.5 Flash');
+  assert.equal(prettyModel('claude-4.5-sonnet'), 'Sonnet 4.5');
+  assert.equal(prettyModel('o3'), 'o3');
+});
+
+test('story: tool shares merge both kinds of Claude Code and sort largest first', async () => {
+  const { toolShares } = await import('../src/story.js');
+  const shares = toolShares({ 'claude-code': { prompts: 60, sessions: 1 }, 'claude-code-sdk': { prompts: 10, sessions: 1 }, codex: { prompts: 25, sessions: 1 }, cursor: { prompts: 5, sessions: 1 } }, 100);
+  assert.deepEqual(shares, [{ name: 'Claude Code', share: 70, label: '70%' }, { name: 'Codex', share: 25, label: '25%' }, { name: 'Cursor', share: 5, label: '5%' }]);
+  assert.equal(toolShares({ 'claude-code': { prompts: 999, sessions: 1 }, opencode: { prompts: 1, sessions: 1 } }, 1000)[1].label, '<1%');
+});
+
+test('story: tool personas', () => {
+  const base = { nightShare: 0, weekendShare: 0, streak: 3, topShare: 0.2, projects: 5, toolShares: [100], activeDays: 10 };
+  assert.equal(persona({ ...base, toolShares: [60, 25, 15] }).name, 'The Polyglot');
+  assert.equal(persona({ ...base, toolShares: [80, 15, 5] }).name, 'The Builder');
+  assert.equal(persona({ ...base, toolShares: [97, 3], activeDays: 60 }).name, 'The Loyalist');
+  assert.equal(persona({ ...base, toolShares: [97, 3], activeDays: 30 }).name, 'The Builder');
+  assert.equal(persona({ ...base, toolShares: [60, 25, 15], nightShare: 0.4 }).name, 'The Polyglot');
 });
 
 test('story: longest streak of consecutive active days', () => {
@@ -33,7 +55,7 @@ test('story: daypart follows the peak hour', () => {
 });
 
 test('story: persona picks the first rule that fits', () => {
-  const base = { nightShare: 0, weekendShare: 0, streak: 3, topShare: 0.2, projects: 5 };
+  const base = { nightShare: 0, weekendShare: 0, streak: 3, topShare: 0.2, projects: 5, toolShares: [100], activeDays: 10 };
   assert.equal(persona({ ...base, nightShare: 0.3 }).name, 'The Night Shift');
   assert.equal(persona({ ...base, weekendShare: 0.35 }).name, 'The Weekend Warrior');
   assert.equal(persona({ ...base, streak: 40 }).name, 'The Marathoner');
@@ -57,8 +79,8 @@ test('story: every slide value is present for demo data', () => {
   assert.ok(d.words > 0 && d.book.title.length > 0);
 });
 
-test('story: sources line appears only with more than one source or machine', () => {
-  const one = story(summarize([{ ...demoStats(), sessions: demoStats().sessions.map((s) => ({ ...s, source: 'claude-code' as const })) }]));
+test('story: the summary names the machine count only when there are several machines', () => {
+  const one = story(summarize([demoStats()]));
   assert.equal(one.sourcesLine, undefined);
   const two = story(summarize([demoStats(), { ...demoStats(2026), machine: 'linux-0001', sessions: [] }]));
   assert.match(two.sourcesLine!, /2 machines/);

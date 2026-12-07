@@ -10,7 +10,22 @@ function rng(seed: number) {
 }
 
 const TOOLS = ['Bash', 'Read', 'Edit', 'Write', 'Grep', 'Glob', 'WebSearch'];
-const MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-opus-5', 'claude-haiku-5-5'];
+const TOOLS_BY_SOURCE: [SessionStats['source'], number, string[], string][] = [
+  ['claude-code', 0.62, ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-opus-5'], 'anthropic'],
+  ['codex', 0.16, ['gpt-5.5', 'gpt-5.2-codex'], 'openai'],
+  ['cursor', 0.1, ['claude-4.5-sonnet', 'gpt-5.5'], 'cursor'],
+  ['gemini-cli', 0.06, ['gemini-3-pro', 'gemini-3-flash'], 'google'],
+  ['opencode', 0.06, ['claude-sonnet-5-5', 'gpt-5.5'], 'opencode'],
+];
+
+function pickSource(x: number): [SessionStats['source'], string[], string] {
+  let acc = 0;
+  for (const [s, w, models, provider] of TOOLS_BY_SOURCE) {
+    acc += w;
+    if (x < acc) return [s, models, provider];
+  }
+  return [TOOLS_BY_SOURCE[0][0], TOOLS_BY_SOURCE[0][2], TOOLS_BY_SOURCE[0][3]];
+}
 const pad = (n: number) => String(n).padStart(2, '0');
 
 export function demoStats(year = 2026): MachineStats {
@@ -23,7 +38,9 @@ export function demoStats(year = 2026): MachineStats {
     const date = `${year}-${pad(month)}-${pad(day)}`;
     const prompts = 5 + Math.floor(r() * 60);
     const tokensOut = prompts * (800 + Math.floor(r() * 4000));
-    const model = MODELS[Math.floor(r() * r() * MODELS.length)];
+    const [source, models, providerHint] = pickSource(r());
+    const model = models[Math.floor(r() * models.length)];
+    const provider = model.startsWith('claude') ? 'anthropic' : model.startsWith('gpt') ? 'openai' : model.startsWith('gemini') ? 'google' : providerHint;
     const tools: Record<string, number> = {};
     for (const t of TOOLS) {
       const n = Math.floor(r() * r() * prompts * (t === 'Bash' ? 6 : 2));
@@ -31,11 +48,12 @@ export function demoStats(year = 2026): MachineStats {
     }
     sessions.push({
       id: createHash('sha256').update('demo' + i).digest('hex'),
-      source: r() < 0.8 ? 'claude-code' : r() < 0.5 ? 'claude-code-sdk' : 'pi',
+      source,
       project: createHash('sha256').update('p' + Math.floor(r() * r() * 30)).digest('hex').slice(0, 12),
       days: { [date]: [prompts, prompts * 4] },
       hours: { [String(hour)]: prompts },
       models: { [model]: tokensOut + prompts * 300 },
+      providers: { [model]: provider },
       tools,
       tokens: [prompts * 300, tokensOut, prompts * 90000, prompts * 4000],
       lines: [prompts * (10 + Math.floor(r() * 40)), prompts * Math.floor(r() * 12)],

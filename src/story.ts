@@ -36,6 +36,7 @@ export interface SlideData {
   projectsLine?: string;
   prs: number;
   sourcesLine?: string;
+  agents: { name: string; share: number; label: string }[];
 }
 
 const short = (iso: string) => {
@@ -52,6 +53,12 @@ const dayIndex = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 
 const weekday = (iso: string) => new Date(dayIndex(iso) * 86400000).getUTCDay();
 
 export function prettyModel(id: string): string {
+  const gpt = id.match(/^gpt-([\d.]+)(?:-(.+))?$/i);
+  if (gpt) return `GPT-${gpt[1]}${gpt[2] ? ' ' + gpt[2].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ') : ''}`;
+  const gem = id.match(/^gemini-([\d.]+)-(.+)$/i);
+  if (gem) return `Gemini ${gem[1]} ${gem[2].split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}`;
+  const dotted = id.match(/^claude-(\d+(?:\.\d+)?)-(opus|sonnet|haiku|fable)/i);
+  if (dotted) return `${dotted[2][0].toUpperCase()}${dotted[2].slice(1).toLowerCase()} ${dotted[1]}`;
   const m = id.match(/^claude-(?:(\d+)-(\d+)-)?(opus|sonnet|haiku|fable)(?:-(\d+)(?:-(\d{1,2}))?)?(?:-\d{8})?$/);
   if (!m) return id;
   const family = m[3][0].toUpperCase() + m[3].slice(1);
@@ -90,12 +97,26 @@ export function daypart(hour: number): { name: string; line: string } {
   return { name: 'Night owl', line: 'The best ideas show up after midnight.' };
 }
 
-export function persona(p: { nightShare: number; weekendShare: number; streak: number; topShare: number; projects: number }): { name: string; line: string } {
+export function toolShares(sources: Summary['sources'], prompts: number): { name: string; share: number; label: string }[] {
+  const merged: Record<string, number> = {};
+  for (const [k, v] of Object.entries(sources) as [Source, { prompts: number }][]) {
+    if (!v || v.prompts <= 0) continue;
+    const name = k === 'claude-code-sdk' ? SOURCE_LABEL['claude-code'] : SOURCE_LABEL[k];
+    merged[name] = (merged[name] ?? 0) + v.prompts;
+  }
+  return Object.entries(merged)
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, n]) => ({ name, share: pct(n / (prompts || 1)), label: n / (prompts || 1) < 0.005 ? '<1%' : `${pct(n / (prompts || 1))}%` }));
+}
+
+export function persona(p: { nightShare: number; weekendShare: number; streak: number; topShare: number; projects: number; toolShares: number[]; activeDays: number }): { name: string; line: string } {
+  if (p.toolShares.filter((s) => s >= 10).length >= 3) return { name: 'The Polyglot', line: 'Different jobs, different agents. You used the right tool every time.' };
   if (p.nightShare >= 0.25) return { name: 'The Night Shift', line: 'When the house goes quiet, the commits get loud.' };
   if (p.weekendShare >= 0.3) return { name: 'The Weekend Warrior', line: 'Saturdays are for side projects.' };
   if (p.streak >= 30) return { name: 'The Marathoner', line: 'Day after day after day. Consistency is a superpower.' };
   if (p.topShare >= 0.6) return { name: 'The Deep Diver', line: 'One project got most of you, and it shows.' };
   if (p.projects >= 25) return { name: 'The Explorer', line: 'New folder, new idea. You were everywhere this year.' };
+  if ((p.toolShares[0] ?? 0) >= 95 && p.activeDays >= 50) return { name: 'The Loyalist', line: 'One tool, all year. When it works, it works.' };
   return { name: 'The Builder', line: 'Steady weeks, real progress. You kept shipping.' };
 }
 
@@ -184,13 +205,7 @@ export function story(s: Summary): SlideData {
   if (s.night) moments.push({ label: 'Your latest night', value: clock(s.night.slice(11)), detail: `on ${short(s.night)}` });
   if (brk) moments.push({ label: 'Your longest break', value: `${brk.days} days off`, detail: `You came back on ${brk.back}.` });
   const readTokens = s.tokens[0] + s.tokens[2] + s.tokens[3];
-  const sourceEntries = Object.entries(s.sources).filter(([, v]) => v && v.prompts > 0) as [Source, { prompts: number }][];
-  let sourcesLine: string | undefined;
-  if (sourceEntries.length > 1 || s.machines > 1) {
-    const parts = sourceEntries.sort((a, b) => b[1].prompts - a[1].prompts).map(([k, v]) => `${SOURCE_LABEL[k]} ${pct(v.prompts / (s.prompts || 1))}%`);
-    if (s.machines > 1) parts.push(`on ${s.machines} machines`);
-    sourcesLine = parts.join(' · ');
-  }
+  const sourcesLine = s.machines > 1 ? `across ${s.machines} machines` : undefined;
   return {
     year: s.year,
     machines: s.machines,
@@ -218,7 +233,8 @@ export function story(s: Summary): SlideData {
     tools,
     toolCalls: Object.values(s.tools).reduce((a, b) => a + b, 0),
     moments,
-    persona: persona({ nightShare: nightPrompts / (s.prompts || 1), weekendShare: weekend / (s.prompts || 1), streak: streak.days, topShare: s.projects.topShare, projects: s.projects.count }),
+    persona: persona({ nightShare: nightPrompts / (s.prompts || 1), weekendShare: weekend / (s.prompts || 1), streak: streak.days, topShare: s.projects.topShare, projects: s.projects.count, toolShares: toolShares(s.sources, s.prompts).map((t) => t.share), activeDays: s.activeDays }),
+    agents: toolShares(s.sources, s.prompts).slice(0, 6),
     projectsLine: s.projects.count > 1 ? `${s.projects.count} projects, and one of them took ${pct(s.projects.topShare)}% of your prompts.` : undefined,
     prs: s.prs,
     sourcesLine,

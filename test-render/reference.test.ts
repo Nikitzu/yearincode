@@ -39,7 +39,7 @@ for (const name of ['editorial', 'duotone', 'glass', 'phosphor', 'paper']) {
         }
       }
       const full = join(mkdtempSync(join(tmpdir(), 'yic-ref-')), 'full.png');
-      writeFileSync(full, await page.frame(40));
+      writeFileSync(full, await page.frame(44.5));
       const now = full.replace('full.png', 'now.png');
       spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', full, '-vf', 'scale=270:480', now]);
       const ref = join(REF, `${name}.png`);

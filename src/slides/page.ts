@@ -6,6 +6,7 @@ import type { SlideData } from '../story.js';
 import { FADE_SECONDS, HEIGHT, LAST_SLIDE_SECONDS, SAFE, SLIDE_SECONDS, WIDTH } from './layout.js';
 import { intro } from './intro.js';
 import { prompts } from './prompts.js';
+import { agents } from './agents.js';
 import { months } from './months.js';
 import { lines } from './lines.js';
 import { hours } from './hours.js';
@@ -19,7 +20,7 @@ import type { Slide } from './types.js';
 import type { Theme } from '../themes/schema.js';
 import { backgroundCss, shapesHtml } from './decor.js';
 
-export const SLIDES: Slide[] = [intro, prompts, months, lines, hours, streak, models, tokens, tools, moments, summary];
+export const SLIDES: Slide[] = [intro, prompts, agents, months, lines, hours, streak, models, tokens, tools, moments, summary];
 
 export interface Page {
   html: string;
@@ -70,12 +71,12 @@ const Y = {
 
 export function buildPage(data: SlideData, theme: Theme, slides: Slide[] = SLIDES): Page {
   const c = theme.colors;
-  const dark = (s: Slide) => theme.alternate && s.dark;
+  const dark = (i: number) => theme.alternate && i % 2 === 1;
   const starts = slides.map((_, i) => i * SLIDE_SECONDS);
   const durations = slides.map((_, i) => (i === slides.length - 1 ? LAST_SLIDE_SECONDS : SLIDE_SECONDS + FADE_SECONDS));
   const duration = starts[starts.length - 1] + LAST_SLIDE_SECONDS;
   const sections = slides
-    .map((s, i) => `<section id="${s.id}" class="slide ${dark(s) ? 'dark' : 'light'}" style="z-index:${i + 1}">
+    .map((s, i) => `<section id="${s.id}" class="slide ${dark(i) ? 'dark' : 'light'}" style="z-index:${i + 1}">
   <div class="bg"></div>${shapesHtml(theme, i)}
   <div class="hdr">Year in code · ${data.year}</div><div class="num">${i + 1}/${slides.length}</div>
   <div class="body" id="${s.id}-body">${s.html(data)}</div>
