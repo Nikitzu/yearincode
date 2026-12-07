@@ -100,12 +100,20 @@ export function persona(p: { nightShare: number; weekendShare: number; streak: n
 }
 
 export const BOOKS = [
+  { title: 'The Machine Stops', words: 12_300 },
+  { title: 'Animal Farm', words: 30_000 },
+  { title: 'Candide', words: 30_000 },
   { title: 'The Great Gatsby', words: 47_000 },
+  { title: 'A Canticle for Leibowitz', words: 83_500 },
   { title: 'Nineteen Eighty-Four', words: 89_000 },
   { title: 'The Hobbit', words: 95_000 },
+  { title: 'To Kill a Mockingbird', words: 100_000 },
   { title: 'Pride and Prejudice', words: 122_000 },
+  { title: 'Wool', words: 135_000 },
+  { title: 'Jane Eyre', words: 185_000 },
   { title: 'Dune', words: 188_000 },
   { title: 'Moby-Dick', words: 206_000 },
+  { title: 'the Foundation trilogy', words: 220_000 },
   { title: 'A Game of Thrones', words: 298_000 },
   { title: 'Don Quixote', words: 345_000 },
   { title: 'The Way of Kings', words: 384_000 },
@@ -124,17 +132,22 @@ export interface Book {
   percent?: number;
 }
 
+const ratio = (words: number, book: number) => {
+  const r = words / book;
+  return r < 10 ? Math.round(r * 10) / 10 : Math.round(r);
+};
+
 export function pickBook(words: number, seed: string): Book {
   const fits = BOOKS.filter((b) => words / b.words >= 2 && words / b.words < 1000);
   if (!fits.length) {
     const smallest = BOOKS[0];
-    if (words < smallest.words * 2) return words >= smallest.words ? { title: smallest.title, times: Math.round(words / smallest.words) } : { title: smallest.title, percent: Math.max(1, Math.round((words / smallest.words) * 100)) };
+    if (words < smallest.words * 2) return words >= smallest.words ? { title: smallest.title, times: ratio(words, smallest.words) } : { title: smallest.title, percent: Math.max(1, Math.round((words / smallest.words) * 100)) };
     const largest = BOOKS[BOOKS.length - 1];
-    return { title: largest.title, times: Math.round(words / largest.words) };
+    return { title: largest.title, times: ratio(words, largest.words) };
   }
   const hash = [...seed].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
   const b = fits[hash % fits.length];
-  return { title: b.title, times: Math.round(words / b.words) };
+  return { title: b.title, times: ratio(words, b.words) };
 }
 
 export function compact(n: number): string {

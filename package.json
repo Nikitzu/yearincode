@@ -1,6 +1,6 @@
 {
   "name": "yearincode",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Your year of coding with Claude, as a themed 9:16 video. Local, no telemetry.",
   "license": "MIT",
   "repository": {

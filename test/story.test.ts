@@ -70,8 +70,9 @@ test('story: the book comparison is a real book, stable for the same stats', asy
   assert.deepEqual(a, pickBook(59_000_000, 'seed-1'));
   assert.ok(BOOKS.some((b) => b.title === a.title));
   assert.ok((a.times ?? 0) >= 2, 'times ' + a.times);
-  const tiny = pickBook(20_000, 'seed-1');
+  const tiny = pickBook(5_000, 'seed-1');
   assert.ok(tiny.percent !== undefined && tiny.percent < 100, JSON.stringify(tiny));
+  assert.equal(pickBook(20_000, 'seed-1').times, 1.6);
 });
 
 test('story: projects line never names a project', () => {
