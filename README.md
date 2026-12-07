@@ -8,9 +8,26 @@ Everything runs on your machine. Nothing is uploaded and there is no telemetry.
 
 yearincode is an independent project. It is not made by or affiliated with Anthropic.
 
-## Quick start
+## Install
 
 You need Node 20 or newer and ffmpeg (`brew install ffmpeg`, `sudo apt install ffmpeg` or `winget install --id Gyan.FFmpeg`).
+
+Run it without installing:
+
+```bash
+npx yearincode
+```
+
+Or install it once and use the `yearincode` command:
+
+```bash
+npm install -g yearincode
+yearincode
+```
+
+With pnpm: `pnpm dlx yearincode`, or `pnpm add -g yearincode`. The commands below work the same way with `npx yearincode` in front instead of `yearincode`.
+
+## Quick start
 
 ```bash
 npx yearincode
