@@ -6,7 +6,7 @@ group: Guides
 
 # Several computers
 
-If you use Claude on more than one computer, yearincode makes one video for all of them. Each computer writes a small stats file (numbers only), and one computer renders them together. A session found on two computers is counted once.
+If you code on more than one computer, yearincode makes one video for all of them. Each computer writes a small stats file (numbers only), and one computer renders them together. A session found on two computers is counted once.
 
 ## Option 1: a synced folder
 

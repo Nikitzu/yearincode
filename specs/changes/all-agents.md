@@ -38,6 +38,9 @@ THE SYSTEM SHALL require Node 22.13 or newer and read SQLite with the built-in n
 
 ## Modified
 
+### pi source
+WHEN collecting, THE SYSTEM SHALL read pi sessions from `$PI_CODING_AGENT_DIR/sessions` or `~/.pi/agent/sessions` and count messages to every provider, recording each model's provider.
+
 ### Sources on screen
 WHERE more than one machine contributed THE SYSTEM SHALL show the machine count on the summary slide, and the share per tool SHALL appear on the tools slide instead of the summary.
 

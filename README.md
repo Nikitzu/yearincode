@@ -1,16 +1,16 @@
 # yearincode
 
-Your year of coding with Claude, as a 50-second vertical video you can post.
+Your year in AI coding, as a 56-second vertical video you can post.
 
-yearincode reads the session logs Claude Code and pi keep on your computer, turns them into numbers (prompts, busiest month, peak hour, streaks, models, tools, lines of code), and renders a 1080x1920 MP4 in a theme you pick or make yourself. It can combine several computers into one video.
+yearincode reads the session logs your AI coding tools keep on your computer (Claude Code, Codex, Cursor, OpenCode, Gemini CLI, pi and more), turns them into numbers (prompts, which tools and models you used, busiest month, peak hour, streaks, lines of code), and renders a 1080x1920 MP4 in a theme you pick or make yourself. It can combine several computers into one video.
 
 Everything runs on your machine. Nothing is uploaded and there is no telemetry.
 
-yearincode is an independent project. It is not made by or affiliated with Anthropic.
+yearincode is an independent project. It is not made by or affiliated with Anthropic, OpenAI, Google, Anysphere (Cursor) or the makers of any other tool it reads.
 
 ## Install
 
-You need Node 20 or newer and ffmpeg (`brew install ffmpeg`, `sudo apt install ffmpeg` or `winget install --id Gyan.FFmpeg`).
+You need Node 22.13 or newer and ffmpeg (`brew install ffmpeg`, `sudo apt install ffmpeg` or `winget install --id Gyan.FFmpeg`).
 
 Run it without installing:
 
@@ -33,7 +33,7 @@ With pnpm: `pnpm dlx yearincode`, or `pnpm add -g yearincode`. If you didn't ins
 npx yearincode
 ```
 
-The first run asks whether you use Claude on one computer or several, then writes `year-in-code-2026.mp4`. The first render also downloads a headless Chrome (about 100 MB) once.
+The first run asks whether you code on one computer or several, then writes `year-in-code-2026.mp4`. The first render also downloads a headless Chrome (about 100 MB) once.
 
 Try it without your own data:
 

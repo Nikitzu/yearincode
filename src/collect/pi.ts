@@ -8,7 +8,7 @@ const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0
 export const pi: Reader = {
   name: 'pi',
   label: 'pi',
-  hint: 'move it with PI_CODING_AGENT_DIR or --path pi=<folder>. Only messages to Claude models are counted.',
+  hint: 'move it with PI_CODING_AGENT_DIR or --path pi=<folder>.',
   defaultPaths(platform, env, home) {
     const { join } = platform === 'win32' ? win32 : posix;
     return [join(env.PI_CODING_AGENT_DIR || join(home, '.pi', 'agent'), 'sessions')];
@@ -34,15 +34,16 @@ export const pi: Reader = {
         if (Number.isNaN(at.getTime())) continue;
         const m = rec.message ?? {};
         const base = { source: 'pi' as const, session, at, project };
-        if (m.role === 'user' && provider === 'anthropic') {
+        if (m.role === 'user') {
           yield { ...base, kind: 'prompt' };
-        } else if (m.role === 'assistant' && m.provider === 'anthropic') {
+        } else if (m.role === 'assistant') {
           const u = m.usage ?? {};
           const content = Array.isArray(m.content) ? m.content : [];
           yield {
             ...base,
             kind: 'reply',
             model: typeof m.model === 'string' ? m.model : undefined,
+            provider: typeof m.provider === 'string' ? m.provider : provider,
             tools: content.filter((c: any) => c?.type === 'toolCall' && typeof c.name === 'string').map((c: any) => c.name as string),
             tokens: { input: num(u.input), output: num(u.output), cacheRead: num(u.cacheRead), cacheWrite: num(u.cacheWrite) },
           };

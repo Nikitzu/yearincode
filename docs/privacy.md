@@ -7,7 +7,7 @@ group: Guides
 # Privacy
 
 - yearincode runs on your computer. It sends no telemetry and makes no network requests, except the one-time Chrome download and `collect` / `send` on your local network.
-- It reads session logs, keeps only counts, and never stores what you typed or what Claude answered.
+- It reads session logs, keeps only counts, and never stores what you typed or what the AI answered.
 
 ## What a stats file contains
 

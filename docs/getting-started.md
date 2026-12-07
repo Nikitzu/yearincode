@@ -8,7 +8,7 @@ group: Start
 
 ## Requirements
 
-- Node 20 or newer
+- Node 22.13 or newer
 - ffmpeg on your PATH
   - macOS: `brew install ffmpeg`
   - Debian or Ubuntu: `sudo apt install ffmpeg`
@@ -42,12 +42,13 @@ If yearincode finds no prompts for the year, it tells you which years have data.
 
 1. Intro
 2. Prompts you sent
-3. Your year, month by month
-4. Lines of code Claude wrote
-5. Your peak hour
-6. Longest streak and biggest day
-7. Your models
-8. Tokens
-9. Your top tools
-10. Moments: first prompt, latest night, longest break
-11. Your persona and a summary card
+3. Your AI tools, with each tool's share
+4. Your year, month by month
+5. Lines of code your AI tools wrote
+6. Your peak hour
+7. Longest streak and biggest day
+8. Your models, from every provider
+9. Tokens, compared with a well-known book
+10. Your top tools (Bash, Edit, Read and the like)
+11. Moments: first prompt, latest night, longest break
+12. Your persona and a summary card
