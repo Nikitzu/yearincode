@@ -20,7 +20,7 @@
     "themes"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "scripts": {
     "build": "tsup",
@@ -31,7 +31,7 @@
     "prepack": "tsup"
   },
   "devDependencies": {
-    "@types/node": "^20.19.43",
+    "@types/node": "^22.20.7",
     "tsup": "^8.5.1",
     "typescript": "^5.9.3"
   },

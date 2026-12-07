@@ -17,6 +17,13 @@ function localParts(at: Date, timeZone: string | undefined) {
   return { day: `${parts.year}-${parts.month}-${parts.day}`, hour: Number(parts.hour), minute: `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`, year: Number(parts.year) };
 }
 
+export function providerOf(model: string): string {
+  if (/^claude|opus|sonnet|haiku|fable/i.test(model)) return 'anthropic';
+  if (/^(gpt|o\d|codex)/i.test(model)) return 'openai';
+  if (/^gemini/i.test(model)) return 'google';
+  return 'other';
+}
+
 const bump = (m: Record<string, number>, k: string, n = 1) => {
   m[k] = (m[k] ?? 0) + n;
 };
@@ -53,6 +60,10 @@ export function aggregate(events: Iterable<Event>, opts: AggregateOptions): Mach
       s.tokens[3] += e.tokens.cacheWrite;
       if (e.model) bump(s.models, e.model, e.tokens.input + e.tokens.output);
     }
+    if (e.model) {
+      s.models[e.model] ??= 0;
+      (s.providers ??= {})[e.model] = (e.provider ?? providerOf(e.model)).toLowerCase();
+    }
     for (const tool of e.tools ?? []) bump(s.tools, tool);
     if (e.lines) {
       s.lines[0] += e.lines.added;
@@ -61,5 +72,5 @@ export function aggregate(events: Iterable<Event>, opts: AggregateOptions): Mach
   }
   const kept = [...sessions.values()].filter((s) => s.first);
   for (const s of kept) for (const [d, c] of Object.entries(s.days)) if (c[0] === 0 && c[1] === 0) delete s.days[d];
-  return { schema: 1, tool: 'yearincode', machine: opts.machine, year: opts.year, generatedAt: (opts.now ?? new Date()).toISOString(), sessions: kept };
+  return { schema: 2, tool: 'yearincode', machine: opts.machine, year: opts.year, generatedAt: (opts.now ?? new Date()).toISOString(), sessions: kept };
 }

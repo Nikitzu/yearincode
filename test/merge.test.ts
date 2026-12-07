@@ -23,6 +23,14 @@ test('merge: a session found on two machines is counted once', () => {
   assert.equal(s.machines, 2);
 });
 
+test('merge: schema 1 files merge with schema 2 files, Claude models default to anthropic', () => {
+  const old: MachineStats = { ...M('mac-aaaa', [{ ...S('a', 4), models: { 'claude-opus-4-8': 40 } }]), schema: 1 };
+  const now: MachineStats = { ...M('linux-bbbb', [{ ...S('b', 6), models: { 'gpt-5.2': 60 }, providers: { 'gpt-5.2': 'openai' } }]), schema: 2 };
+  const s = summarize([old, now]);
+  assert.equal(s.prompts, 10);
+  assert.deepEqual(s.providers, { 'claude-opus-4-8': 'anthropic', 'gpt-5.2': 'openai' });
+});
+
 test('merge: a folder of stats files is read whole, other files are ignored', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'yic-m-'));
   writeFileSync(join(dir, 'mac-aaaa.yic.json'), JSON.stringify(M('mac-aaaa', [S('a', 1)])));

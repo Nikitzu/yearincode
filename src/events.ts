@@ -1,4 +1,4 @@
-export type Source = 'claude-code' | 'claude-code-sdk' | 'pi' | 'claude-app' | 'cowork';
+export type Source = 'claude-code' | 'claude-code-sdk' | 'pi' | 'claude-app' | 'cowork' | 'codex' | 'opencode' | 'cursor' | 'gemini-cli';
 
 export interface Event {
   source: Source;
@@ -7,6 +7,7 @@ export interface Event {
   kind: 'prompt' | 'reply' | 'activity' | 'pr';
   project?: string;
   model?: string;
+  provider?: string;
   tokens?: { input: number; output: number; cacheRead: number; cacheWrite: number };
   tools?: string[];
   lines?: { added: number; removed: number };

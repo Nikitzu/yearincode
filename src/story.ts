@@ -3,7 +3,7 @@ import type { Summary } from './stats/summarize.js';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const SOURCE_LABEL: Record<Source, string> = { 'claude-code': 'terminal', 'claude-code-sdk': 'other apps', pi: 'pi', 'claude-app': 'Claude app', cowork: 'Cowork' };
+export const SOURCE_LABEL: Record<Source, string> = { 'claude-code': 'Claude Code', 'claude-code-sdk': 'Claude Code (other apps)', pi: 'pi', 'claude-app': 'Claude app', cowork: 'Cowork', codex: 'Codex', opencode: 'OpenCode', cursor: 'Cursor', 'gemini-cli': 'Gemini CLI' };
 
 export interface SlideData {
   year: number;

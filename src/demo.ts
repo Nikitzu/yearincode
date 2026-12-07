@@ -43,5 +43,5 @@ export function demoStats(year = 2026): MachineStats {
       first: `${date}T${pad(hour)}:${pad(Math.floor(r() * 60))}`,
     });
   }
-  return { schema: 1, tool: 'yearincode', machine: 'demo-0000', year, generatedAt: `${year}-12-06T12:00:00.000Z`, sessions };
+  return { schema: 2, tool: 'yearincode', machine: 'demo-0000', year, generatedAt: `${year}-12-06T12:00:00.000Z`, sessions };
 }

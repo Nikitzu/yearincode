@@ -1,5 +1,6 @@
 import type { Source } from '../events.js';
 import type { MachineStats, SessionStats } from './schema.js';
+import { providerOf } from './aggregate.js';
 
 export interface Summary {
   year: number;
@@ -11,6 +12,7 @@ export interface Summary {
   days: Record<string, [number, number]>;
   hours: number[];
   models: Record<string, number>;
+  providers: Record<string, string>;
   tools: Record<string, number>;
   tokens: [number, number, number, number];
   lines: [number, number];
@@ -37,7 +39,7 @@ export function summarize(files: MachineStats[]): Summary {
     year: files[0]?.year ?? new Date().getFullYear(),
     machines: new Set(files.map((f) => f.machine)).size,
     sessions: sessions.length, prompts: 0, replies: 0, activeDays: 0, days: {}, hours: Array(24).fill(0),
-    models: {}, tools: {}, tokens: [0, 0, 0, 0], lines: [0, 0], prs: 0, sources: {}, projects: { count: 0, topShare: 0 },
+    models: {}, providers: {}, tools: {}, tokens: [0, 0, 0, 0], lines: [0, 0], prs: 0, sources: {}, projects: { count: 0, topShare: 0 },
   };
   const prs = new Set<string>();
   const perProject: Record<string, number> = {};
@@ -51,6 +53,7 @@ export function summarize(files: MachineStats[]): Summary {
     }
     for (const [h, n] of Object.entries(s.hours)) out.hours[Number(h)] += n;
     add(out.models, s.models);
+    for (const m of Object.keys(s.models)) out.providers[m] ??= s.providers?.[m] ?? providerOf(m);
     add(out.tools, s.tools);
     s.tokens.forEach((v, i) => (out.tokens[i] += v));
     out.lines[0] += s.lines[0];
