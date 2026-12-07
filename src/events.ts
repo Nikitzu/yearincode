@@ -19,10 +19,18 @@ export interface ReadReport {
   files: number;
 }
 
+export interface Survey {
+  count: number;
+  unit: string;
+  first?: Date;
+  last?: Date;
+}
+
 export interface Reader {
   name: string;
   label: string;
   hint: string;
   defaultPaths(platform: NodeJS.Platform, env: NodeJS.ProcessEnv, home: string): string[];
   read(dir: string, report: ReadReport, since?: Date): AsyncGenerator<Event>;
+  survey?(dir: string): Promise<Survey | undefined>;
 }

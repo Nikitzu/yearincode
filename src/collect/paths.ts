@@ -5,8 +5,9 @@ import { claudeCode } from './claude-code.js';
 import { pi } from './pi.js';
 import { cowork } from './cowork.js';
 import { codex } from './codex.js';
+import { opencode } from './opencode.js';
 
-export const READERS: Reader[] = [claudeCode, pi, cowork, codex];
+export const READERS: Reader[] = [claudeCode, pi, cowork, codex, opencode];
 
 export function parseOverrides(values: string[] = []): Record<string, string> {
   const out: Record<string, string> = {};

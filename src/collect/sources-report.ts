@@ -14,7 +14,20 @@ export async function sourcesReport(overrides: Record<string, string>, claudeExp
     let files = 0;
     let first: Date | undefined;
     let last: Date | undefined;
+    let unit = 'log file';
     for (const dir of candidates) {
+      if (r.survey) {
+        const s = await r.survey(dir).catch(() => undefined);
+        if (s) {
+          found = dir;
+          files = s.count;
+          unit = s.unit;
+          first = s.first;
+          last = s.last;
+          break;
+        }
+        continue;
+      }
       try {
         for await (const f of jsonlFiles(dir)) {
           files++;
@@ -29,7 +42,7 @@ export async function sourcesReport(overrides: Record<string, string>, claudeExp
       }
     }
     if (found && files === 0) lines.push(`? ${r.label.padEnd(12)} ${found}   folder found, but no session logs in it`);
-    else if (found) lines.push(`✓ ${r.label.padEnd(12)} ${found}   ${files} log file${files === 1 ? '' : 's'}${first ? `, ${day(first)} to ${day(last!)}` : ''}`);
+    else if (found) lines.push(`✓ ${r.label.padEnd(12)} ${found}   ${files} ${unit}${files === 1 ? '' : 's'}${first ? `, ${day(first)} to ${day(last!)}` : ''}`);
     else lines.push(`✗ ${r.label.padEnd(12)} not found, looked in ${candidates.join(', ')}`);
     lines.push(`  ${r.hint}`);
   }
