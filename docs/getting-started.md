@@ -1,3 +1,9 @@
+---
+title: Getting started
+order: 1
+group: Start
+---
+
 # Getting started
 
 ## Requirements

@@ -1,3 +1,9 @@
+---
+title: Where your data comes from
+order: 2
+group: Guides
+---
+
 # Where your data comes from
 
 yearincode reads logs that coding tools keep on your computer. Run `yearincode sources` to see what it finds.

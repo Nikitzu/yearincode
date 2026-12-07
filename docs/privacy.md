@@ -1,3 +1,9 @@
+---
+title: Privacy
+order: 5
+group: Guides
+---
+
 # Privacy
 
 - yearincode runs on your computer. It sends no telemetry and makes no network requests, except the one-time Chrome download and `collect` / `send` on your local network.

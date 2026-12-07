@@ -1,3 +1,9 @@
+---
+title: Themes
+order: 4
+group: Guides
+---
+
 # Themes
 
 Five themes come with yearincode:
